@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.10";window.WEB_CODE=32;window.WEB_NOTES=["Split bearbeiten: Reihenfolge-Liste hat feste halbe Bildschirmhöhe und scrollt in sich, die Seite springt beim An- und Abwählen nicht mehr"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.11";window.WEB_CODE=33;window.WEB_NOTES=["Freies Training: unter „Mehr“ ist jede Muskelgruppe einzeln aufklappbar, eingerückt","„Meine Übungen“: Kreuzchen nimmt den Vorschlag weg, die Übung bleibt"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -168,6 +168,12 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .btn.fold{justify-content:space-between}
 .btn.fold svg{transition:transform .2s}
 .btn.fold[aria-expanded="true"] svg{transform:rotate(180deg)}
+.subfold{margin-left:6px;padding-left:12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.btn.fold.sub{min-height:44px;font-size:16px}
+.chipx{padding:0;gap:0}
+.chipx>button{height:100%;border:none;background:transparent;color:inherit;display:flex;align-items:center;gap:6px;padding:0 2px 0 12px;font:inherit;text-transform:inherit;letter-spacing:inherit}
+.chipx>.x{width:38px;padding:0;justify-content:center;color:var(--muted)}
+.chipx>.x svg{width:16px;height:16px}
 .order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .orderbox{height:50vh;height:50dvh;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .orderbox .empty{padding:10px}
@@ -814,16 +820,23 @@ VIEWS.form = () => {
   const lastLog = {}; Object.keys(st.log).forEach(d => Object.keys(st.log[d]).forEach(id => { if (hasEntry(st.log[d][id]) && (!lastLog[id] || lastLog[id] < d)) lastLog[id] = d; }));
   const when = id => Math.max(st.ex[id].used || 0, lastLog[id] ? parse(lastLog[id]).getTime() : 0);
   const recent = ids.filter(when).sort((a, b) => when(b) - when(a));
-  const sec = (name, gi) => gi.length ? '<fieldset class="field"><legend>' + esc(name) + '</legend><div class="choices">' + gi.map(chip).join("") + '</div></fieldset>' : '';
-  const byGroups = (list, once) => { const shown = [];   // once: jede Übung nur unter ihrer ersten Gruppe
-    return GROUPS.map(g => { const gi = byGroup(g.key).filter(id => list.indexOf(id) >= 0 && !(once && shown.indexOf(id) >= 0)); shown.push.apply(shown, gi); return sec(g.name, gi); }).join("") +
-      sec("Weitere", list.filter(id => shown.indexOf(id) < 0)); };   // z. B. alte Übungen mit einem Split als Gruppe
+  // Übungen nach Muskelgruppe; once: jede Übung nur unter ihrer ersten Gruppe. Ohne passende Gruppe (alte Einteilung nach Split): „Weitere“.
+  const groupLists = (list, once) => { const shown = [];
+    const out = GROUPS.map(g => { const gi = byGroup(g.key).filter(id => list.indexOf(id) >= 0 && !(once && shown.indexOf(id) >= 0)); shown.push.apply(shown, gi); return [g, gi]; });
+    out.push([{ key: "weitere", name: "Weitere", color: "var(--muted)" }, list.filter(id => shown.indexOf(id) < 0)]);
+    return out.filter(x => x[1].length); };
   const tab = (k, text) => '<button class="btn ghost slim fold" data-act="more" data-k="' + k + '" aria-expanded="' + !!ui[k] + '">' + text + I.down + '</button>';
   html += '<p class="muted small">Antippen fügt eine Übung hinzu.</p>' + tab("more", "Mehr");
-  if (ui.more) html += '<fieldset class="field"><legend>Zuletzt benutzt</legend>' + (recent.length ? '<div class="choices recent">' + recent.map(chip).join("") + '</div>' : '<p class="muted small">Noch keine.</p>') + '</fieldset>' + byGroups(ids);
-  const mine = ids.filter(id => lastLog[id] && !st.ex[id].sample);
+  // Unter „Mehr“: eingerückt mit Linie links, jede Muskelgruppe einzeln aufklappbar (Ben, 2026-11-29)
+  if (ui.more) html += '<div class="subfold"><fieldset class="field"><legend>Zuletzt benutzt</legend>' + (recent.length ? '<div class="choices recent">' + recent.map(chip).join("") + '</div>' : '<p class="muted small">Noch keine.</p>') + '</fieldset>' +
+    groupLists(ids).map(x => { const g = x[0], open = !!(ui.openG || {})[g.key];
+      return '<button class="btn ghost slim fold sub" data-act="gfold" data-g="' + g.key + '" aria-expanded="' + open + '"><span class="row" style="gap:8px">' + dotc(g.color) + esc(g.name) + '<span class="muted small">' + x[1].length + '</span></span>' + I.down + '</button>' +
+        (open ? '<div class="choices">' + x[1].map(chip).join("") + '</div>' : ''); }).join("") + '</div>';
+  // Meine Übungen: das Kreuzchen nimmt nur den Vorschlag weg, die Übung bleibt (Ben, 2026-11-29)
+  const mine = ids.filter(id => lastLog[id] && !st.ex[id].sample && !st.ex[id].nosug);
+  const mineChip = id => '<span class="tab chipx"><button data-act="addexisting" data-id="' + id + '">' + dot(groupOf(st.ex[id]).color) + esc(st.ex[id].name) + '</button><button class="x" data-act="nosug" data-id="' + id + '" aria-label="' + esc(st.ex[id].name) + ' nicht mehr vorschlagen">' + I.x + '</button></span>';
   html += tab("mine", "Meine Übungen");
-  if (ui.mine) html += mine.length ? byGroups(mine, true) : '<p class="muted small">Noch keine Übung eingetragen.</p>';
+  if (ui.mine) html += mine.length ? groupLists(mine, true).map(x => '<fieldset class="field"><legend>' + esc(x[0].name) + '</legend><div class="choices">' + x[1].map(mineChip).join("") + '</div></fieldset>').join("") : '<p class="muted small">Noch keine Übung eingetragen.</p>';
   return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
 };
 
@@ -1282,6 +1295,8 @@ const ACT = {
   swap: d => { ui = { view: "ex", ds: ui.ds, id: d.id }; render(); $("#p-mid").scrollTop = 0; },
   weekopen: () => { weekOpen = !weekOpen; kv.set("trainingsplaner.wochensessions", weekOpen); render(); },
   more: d => { const k = d.k || "more"; ui[k] = !ui[k]; render(); },
+  gfold: d => { ui.openG = ui.openG || {}; ui.openG[d.g] = !ui.openG[d.g]; render(); },
+  nosug: d => { const undo = snapshot(), ex = st.ex[d.id]; ex.nosug = true; save(); render(); toast(ex.name + " wird nicht mehr vorgeschlagen", undo); },
   splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
   split: d => go({ view: "split", key: d.key }),
   freelist: () => go({ view: "free" }),
