@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.9";window.WEB_CODE=31;window.WEB_NOTES=["Splits bearbeiten: eigener Eintrag „Kardio“ zum Anlegen, Ändern und Löschen von Kardio-Übungen","Angelegte Übungen antippen ändert Name und Ziel"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.10";window.WEB_CODE=32;window.WEB_NOTES=["Split bearbeiten: Reihenfolge-Liste hat feste halbe Bildschirmhöhe und scrollt in sich, die Seite springt beim An- und Abwählen nicht mehr"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -169,6 +169,8 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .btn.fold svg{transition:transform .2s}
 .btn.fold[aria-expanded="true"] svg{transform:rotate(180deg)}
 .order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.orderbox{height:50vh;height:50dvh;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.orderbox .empty{padding:10px}
 .orow{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:4px 2px 4px 10px;min-height:58px}
 .orow .onum{width:20px;flex-shrink:0;color:var(--muted);font-size:17px;text-align:right}
 .orow.lift{background:var(--raise);box-shadow:0 12px 28px -10px var(--shadow),inset 0 0 0 2px var(--kraft);position:relative;z-index:2}
@@ -494,7 +496,9 @@ function render() {
   charts.length = 0;
   [VIEWS.week, VIEWS[ui.view] || VIEWS.day, VIEWS.progress].forEach((view, i) => {
     const el = document.getElementById(PANES[i]), y = el.scrollTop;
+    const ob = el.querySelector(".orderbox"), oy = ob ? ob.scrollTop : 0;
     el.innerHTML = view(); el.scrollTop = y; el.querySelectorAll(".wheel").forEach(setupWheel);
+    const ob2 = el.querySelector(".orderbox"); if (ob2) ob2.scrollTop = oy;
   });
   drawCharts();
 }
@@ -980,12 +984,13 @@ VIEWS.split = () => {
     '<fieldset class="field"><legend>Farbe</legend><div class="choices">' + OWN_COLORS.map(c => '<label class="choice"><input type="radio" name="spcolor" value="' + c + '" data-spcolor aria-label="Farbe ' + c + '"' + (sp.color === c ? ' checked' : '') + '><span><span class="dot" style="background:' + c + ';width:20px;height:20px;border-radius:5px"></span></span></label>').join("") +
       // dazu jede beliebige Farbe über den Farbwähler des Handys
       '<label class="choice pick' + (OWN_COLORS.indexOf(sp.color) < 0 ? ' on' : '') + '"><input type="color" data-spcolor value="' + esc(sp.color) + '" aria-label="Eigene Farbe wählen"><span>' + (OWN_COLORS.indexOf(sp.color) < 0 ? '<span class="dot" style="background:' + sp.color + ';width:20px;height:20px;border-radius:5px"></span>' : I.plus) + 'Eigene</span></label>' + '</div></fieldset>';
-  html += '<section class="field" aria-label="Reihenfolge"><span class="label">Reihenfolge</span>' + (sp.ids.length
+  html += '<section class="field" aria-label="Reihenfolge"><span class="label">Reihenfolge</span>' +
+    // feste Höhe (halber Bildschirm), scrollt in sich: An- und Abwählen weiter unten verschiebt die Seite nicht mehr (Ben, 2026-11-28)
+    '<div class="orderbox">' + (sp.ids.length
     ? '<ol class="order">' + sp.ids.map((id, i) => { const ex = st.ex[id], g = groupOf(ex);
         return '<li class="orow" data-id="' + id + '"><span class="onum num">' + (i + 1) + '</span><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' +
-          '<button class="grip" data-grip aria-label="' + esc(ex.name) + ' verschieben, Pfeiltasten hoch und runter">' + I.grip + '</button></li>'; }).join("") + '</ol>' +
-      '<p class="muted small">Am Griff rechts ziehen. „Fertig“ im Training geht die Liste von oben nach unten durch.</p>'
-    : '<p class="empty">Noch keine Übung ausgewählt.</p>') + '</section>';
+          '<button class="grip" data-grip aria-label="' + esc(ex.name) + ' verschieben, Pfeiltasten hoch und runter">' + I.grip + '</button></li>'; }).join("") + '</ol>'
+    : '<p class="empty">Noch keine Übung ausgewählt.</p>') + '</div><p class="muted small">Am Griff rechts ziehen. „Fertig“ im Training geht die Liste von oben nach unten durch.</p></section>';
   html += d.groups.map(gk => { const g = GROUPS.find(x => x.key === gk); if (!g) return '';
     return '<fieldset class="field"><legend>' + esc(g.name) + '</legend><div class="choices">' + byGroup(gk).map(id => box('data-pick="' + id + '"', d.ids.indexOf(id) >= 0, esc(st.ex[id].name))).join("") +
       '<button class="tab" data-act="ownex" data-g="' + gk + '">' + I.plus + 'Eigene Übung</button></div></fieldset>'; }).join("");
@@ -1048,7 +1053,7 @@ document.addEventListener("pointerdown", e => {
   if (!g) return;
   e.preventDefault();
   const row = g.closest(".orow");
-  drag = { row: row, pane: row.closest(".pane"), y: e.clientY, id: e.pointerId, speed: 0 };
+  drag = { row: row, pane: row.closest(".orderbox"), y: e.clientY, id: e.pointerId, speed: 0 };
   row.classList.add("lift");
   try { g.setPointerCapture(e.pointerId); } catch (err) { }
   drag.t = performance.now();
@@ -1499,7 +1504,12 @@ document.addEventListener("change", e => {
   }
   const sp = st.splits[ui.key];
   if (sp && el.dataset.spg) { toggleGroup(sp, el.dataset.spg, el.checked); save(); render(); return; }
-  if (sp && el.dataset.pick) { const id = el.dataset.pick; if (el.checked) { if (sp.ids.indexOf(id) < 0) sp.ids.push(id); } else sp.ids = sp.ids.filter(x => x !== id); save(); render(); return; }
+  if (sp && el.dataset.pick) {
+    const id = el.dataset.pick; if (el.checked) { if (sp.ids.indexOf(id) < 0) sp.ids.push(id); } else sp.ids = sp.ids.filter(x => x !== id);
+    save(); render();
+    const ob = $("#p-mid .orderbox"); if (ob && el.checked) ob.scrollTop = ob.scrollHeight;   // neue Übung steht unten: in der Liste hinscrollen, die Seite bleibt stehen
+    return;
+  }
   if (sp && el.dataset.spcolor != null) { sp.color = el.value; save(); render(); return; }
   if (el.dataset.radio) { ui.f[el.dataset.radio] = el.value; ui.msg = ""; render(); const n = document.querySelector('[data-radio="' + el.dataset.radio + '"]:checked'); if (n) n.focus(); }
   if (el.dataset.setting === "rhythm") { st.rhythm = Number(el.value); save(); render(); }
