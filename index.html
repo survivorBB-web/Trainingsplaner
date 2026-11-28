@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.4";window.WEB_CODE=26;window.WEB_NOTES=["Pull in einem saftigeren Grün"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.5";window.WEB_CODE=27;window.WEB_NOTES=["Tutorial: Textbox bleibt im Bildschirm, keine Scrollbalken mehr am Rand"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -201,7 +201,7 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .times{display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr));gap:6px 10px;align-items:center}
 .times input{height:40px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:0 8px;font:inherit;min-width:0}
 .tagx{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid var(--accent-ink);color:var(--accent-ink);margin-left:6px;vertical-align:2px}
-.tour{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));background:var(--surface);border:2px solid var(--kraft);
+.tour{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin-inline:auto;max-width:440px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;background:var(--surface);border:2px solid var(--kraft);
   border-radius:16px;padding:16px;z-index:18;box-shadow:0 18px 40px -12px var(--shadow);display:flex;flex-direction:column;gap:10px}
 .pane.focus{outline:3px solid var(--kraft);outline-offset:-3px}
 </style>
@@ -1164,7 +1164,7 @@ function openPop() {
   p.className = "pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Einstellungen");
   p.innerHTML = popHtml(); document.body.append(p); placePop(p);
   const b = document.getElementById("set-btn"); if (b) b.setAttribute("aria-expanded", "true");
-  p.querySelector("button, input").focus();
+  p.querySelector("button, input").focus({ preventScroll: true });   // Menü ist fest positioniert: das iPhone soll dafür nicht die Seite verschieben
 }
 function closePop() {
   const p = $(".pop"); if (!p) return;
@@ -1195,11 +1195,12 @@ function tour(i) {
   c.className = "tour"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Tutorial");
   c.innerHTML = '<span class="label">Tutorial · ' + (i + 1) + ' von ' + TOUR.length + '</span><h2 class="cond h2">' + s[1] + '</h2><p>' + s[2] + '</p>' +
     '<div class="duo"><button class="btn ghost" data-act="tourend">Beenden</button><button class="btn" data-act="tournext">' + (i === TOUR.length - 1 ? 'Fertig' : 'Weiter') + '</button></div>';
-  document.body.append(c); c.querySelector('[data-act="tournext"]').focus();
+  // Fokus ohne Mitscrollen: das iPhone schob sonst die ganze Seite, die Box ragte rechts und unten raus und Scrollbalken erschienen (Ben, 2026-11-28)
+  document.body.append(c); c.querySelector('[data-act="tournext"]').focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 
 /* Fenster unten und Rückgängig-Hinweis */
-function sheet(html) { closeSheet(); const w = document.createElement("div"); w.className = "sheet-wrap"; w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; w.addEventListener("click", e => { if (e.target === w) closeSheet(); }); document.body.append(w); const b = w.querySelector("button"); if (b) b.focus(); }
+function sheet(html) { closeSheet(); const w = document.createElement("div"); w.className = "sheet-wrap"; w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; w.addEventListener("click", e => { if (e.target === w) closeSheet(); }); document.body.append(w); const b = w.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
 function closeSheet() { const w = $(".sheet-wrap"); if (w) w.remove(); }
 let toastTimer = null;
 function toast(msg, undo) {
