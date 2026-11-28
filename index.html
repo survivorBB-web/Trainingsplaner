@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.5";window.WEB_CODE=27;window.WEB_NOTES=["Tutorial: Textbox bleibt im Bildschirm, keine Scrollbalken mehr am Rand"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.6";window.WEB_CODE=28;window.WEB_NOTES=["Freies Training: „Zuletzt benutzt“ steht jetzt unter „Mehr“","Neuer Reiter „Meine Übungen“ mit allen Übungen, die du schon eingetragen hast"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -165,6 +165,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
 .choices{display:flex;flex-wrap:wrap;gap:6px}
 .choices.recent{max-height:86px;overflow:hidden}
+.btn.fold{justify-content:space-between}
+.btn.fold svg{transition:transform .2s}
+.btn.fold[aria-expanded="true"] svg{transform:rotate(180deg)}
 .order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .orow{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:4px 2px 4px 10px;min-height:58px}
 .orow .onum{width:20px;flex-shrink:0;color:var(--muted);font-size:17px;text-align:right}
@@ -786,19 +789,22 @@ VIEWS.form = () => {
       (sp.ids.length ? esc(sp.ids.map(id => st.ex[id].name).join(" · ")) : 'Noch keine Übungen ausgewählt.') + '</p>';
     return html + msg + '<button class="btn big" data-act="saveform">' + esc(sp.name) + ' planen</button><p class="muted small">Übungen und Reihenfolge änderst du unter „Splits bearbeiten“. Der Plan ändert sich dann mit.</p>';
   }
-  // Freies Training: oben zwei Reihen zuletzt benutzter Übungen, „Mehr“ zeigt alle nach Muskelgruppe
+  // Freies Training: zwei Reiter zum Aufklappen (Ben, 2026-11-28). „Mehr“: zuletzt benutzt, darunter alle nach Muskelgruppe. „Meine Übungen“: alle, die schon einmal eingetragen wurden.
   const ids = Object.keys(st.ex).filter(id => avail(id) && st.ex[id].kind === "kraft");
   // zuletzt benutzt: hinzugefügt oder zuletzt eingetragen (ältere Übungen haben nur Einträge)
-  const lastLog = {}; Object.keys(st.log).forEach(d => Object.keys(st.log[d]).forEach(id => { if (!lastLog[id] || lastLog[id] < d) lastLog[id] = d; }));
+  const lastLog = {}; Object.keys(st.log).forEach(d => Object.keys(st.log[d]).forEach(id => { if (hasEntry(st.log[d][id]) && (!lastLog[id] || lastLog[id] < d)) lastLog[id] = d; }));
   const when = id => Math.max(st.ex[id].used || 0, lastLog[id] ? parse(lastLog[id]).getTime() : 0);
   const recent = ids.filter(when).sort((a, b) => when(b) - when(a));
-  html += '<fieldset class="field"><legend>Zuletzt benutzt, antippen zum Hinzufügen</legend>' +
-    (recent.length ? '<div class="choices recent">' + recent.map(chip).join("") + '</div>' : '<p class="muted small">Noch keine. Unter „Mehr“ stehen alle Übungen.</p>') +
-    '<button class="btn ghost slim" data-act="more" aria-expanded="' + !!ui.more + '">' + (ui.more ? 'Weniger zeigen' : 'Mehr') + '</button></fieldset>';
-  if (ui.more) html += GROUPS.map(g => {
-    const gi = byGroup(g.key).filter(id => ids.indexOf(id) >= 0);
-    return gi.length ? '<fieldset class="field"><legend>' + esc(g.name) + '</legend><div class="choices">' + gi.map(chip).join("") + '</div></fieldset>' : '';
-  }).join("");
+  const sec = (name, gi) => gi.length ? '<fieldset class="field"><legend>' + esc(name) + '</legend><div class="choices">' + gi.map(chip).join("") + '</div></fieldset>' : '';
+  const byGroups = (list, once) => { const shown = [];   // once: jede Übung nur unter ihrer ersten Gruppe
+    return GROUPS.map(g => { const gi = byGroup(g.key).filter(id => list.indexOf(id) >= 0 && !(once && shown.indexOf(id) >= 0)); shown.push.apply(shown, gi); return sec(g.name, gi); }).join("") +
+      sec("Weitere", list.filter(id => shown.indexOf(id) < 0)); };   // z. B. alte Übungen mit einem Split als Gruppe
+  const tab = (k, text) => '<button class="btn ghost slim fold" data-act="more" data-k="' + k + '" aria-expanded="' + !!ui[k] + '">' + text + I.down + '</button>';
+  html += '<p class="muted small">Antippen fügt eine Übung hinzu.</p>' + tab("more", "Mehr");
+  if (ui.more) html += '<fieldset class="field"><legend>Zuletzt benutzt</legend>' + (recent.length ? '<div class="choices recent">' + recent.map(chip).join("") + '</div>' : '<p class="muted small">Noch keine.</p>') + '</fieldset>' + byGroups(ids);
+  const mine = ids.filter(id => lastLog[id] && !st.ex[id].sample);
+  html += tab("mine", "Meine Übungen");
+  if (ui.mine) html += mine.length ? byGroups(mine, true) : '<p class="muted small">Noch keine Übung eingetragen.</p>';
   return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
 };
 
@@ -1243,7 +1249,7 @@ const ACT = {
   sess: d => { ui.sess = d.key; render(); },
   swap: d => { ui = { view: "ex", ds: ui.ds, id: d.id }; render(); $("#p-mid").scrollTop = 0; },
   weekopen: () => { weekOpen = !weekOpen; kv.set("trainingsplaner.wochensessions", weekOpen); render(); },
-  more: () => { ui.more = !ui.more; render(); },
+  more: d => { const k = d.k || "more"; ui[k] = !ui[k]; render(); },
   splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
   split: d => go({ view: "split", key: d.key }),
   freelist: () => go({ view: "free" }),
