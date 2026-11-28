@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12.1";window.WEB_CODE=35;window.WEB_NOTES=["„Meine Übungen“: ausgeblendete Vorschläge stehen unter „Ausgeblendet“ und lassen sich mit einem Tipp zurückholen"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12.2";window.WEB_CODE=36;window.WEB_NOTES=["Pfeile der Aufklapp-Menüs umgedreht: zu zeigt nach oben, offen nach unten"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -71,8 +71,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tile.today{outline:2px solid var(--kraft);outline-offset:2px}
 .tile.sel{box-shadow:inset 0 -4px 0 var(--ink)}
 .wtoggle{height:32px;margin:-10px 0 -6px;border:none;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
-.wtoggle svg{transition:transform .2s}
-.wtoggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.wtoggle svg{transition:transform .2s;transform:rotate(180deg)}   /* Bens Wunsch: zu = Pfeil nach oben, offen = nach unten */
+.wtoggle[aria-expanded="true"] svg{transform:none}
 .wsess{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:-8px}
 .wsess>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sbox{border-radius:6px;padding:5px 2px;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:11px;line-height:1.05;letter-spacing:.01em;color:#14181f;text-align:center;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
@@ -176,8 +176,8 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .choices{display:flex;flex-wrap:wrap;gap:6px}
 .choices.recent{max-height:86px;overflow:hidden}
 .btn.fold{justify-content:space-between}
-.btn.fold svg{transition:transform .2s}
-.btn.fold[aria-expanded="true"] svg{transform:rotate(180deg)}
+.btn.fold svg{transition:transform .2s;transform:rotate(180deg)}
+.btn.fold[aria-expanded="true"] svg{transform:none}
 .subfold{margin-left:6px;padding-left:12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .btn.fold.sub{min-height:44px;font-size:16px}
 .chipx{padding:0;gap:0}
