@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.6";window.WEB_CODE=28;window.WEB_NOTES=["Freies Training: „Zuletzt benutzt“ steht jetzt unter „Mehr“","Neuer Reiter „Meine Übungen“ mit allen Übungen, die du schon eingetragen hast"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.7";window.WEB_CODE=29;window.WEB_NOTES=["Splits bearbeiten, Freies Training: Knopf „Übung hinzufügen“ legt eine Übung an, ohne sie in einen Tag zu legen"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -765,6 +765,9 @@ VIEWS.form = () => {
     return h + '<div class="duo">' + (f.track !== "kcal" ? numField("min", "Ziel Dauer (min)") : '') + (f.track !== "dauer" ? numField("kcal", "Ziel Kalorien") : '') + '</div>';
   };
   const sub = ui.fixed ? "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "") : dayTitle(ds);
+  // Übung nur anlegen (Splits bearbeiten, Freies Training): ohne Tag, steht danach in allen Listen
+  if (ui.lib) return head("Übung hinzufügen", "Für Freies Training und Splits") + '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>' +
+    exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
   if (edit) return head("Übung ändern", sub) + exFields() + msg +
     '<button class="btn big" data-act="saveform">Speichern</button><p class="muted small">Das neue Ziel gilt für diese Übung im ganzen Plan.</p>';
 
@@ -984,7 +987,7 @@ VIEWS.free = () => {
     return '<div class="exrow"><div class="item"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + target(ex) + '</span></span></div><button class="icon" data-act="delex" data-id="' + id + '" aria-label="' + esc(ex.name) + ' löschen">' + I.x + '</button></div>'; };
   const sec = (name, ids) => ids.length ? '<section class="list" aria-label="' + esc(name) + '"><span class="label">' + esc(name) + '</span>' + ids.map(row).join("") + '</section>' : '';
   const live = Object.keys(st.ex).filter(id => okEx(st, id));
-  return head("Freies Training", "Angelegte Übungen") + '<p class="muted small">Löschen nimmt eine Übung aus allen Plänen, Splits und Vorschlägen. Der Fortschritt behält ihre alten Einträge.</p>' +
+  return head("Freies Training", "Angelegte Übungen") + '<button class="btn" data-act="libadd">' + I.plus + 'Übung hinzufügen</button><p class="muted small">Löschen nimmt eine Übung aus allen Plänen, Splits und Vorschlägen. Der Fortschritt behält ihre alten Einträge.</p>' +
     GROUPS.map(g => sec(g.name, byGroup(g.key))).join("") +
     sec("Kardio", live.filter(id => st.ex[id].kind === "kardio")) +
     sec("Alte Einteilung nach Split", live.filter(id => SPLITS.some(s => s.key === st.ex[id].group)));
@@ -1253,6 +1256,7 @@ const ACT = {
   splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
   split: d => go({ view: "split", key: d.key }),
   freelist: () => go({ view: "free" }),
+  libadd: () => go({ view: "form", lib: true, ds: today(), f: newForm() }),
   newsplit: () => {
     const n = Object.keys(st.splits).filter(k => st.splits[k].own).length;
     const key = "e" + uid();
@@ -1292,7 +1296,7 @@ const ACT = {
     const f = ui.f, name = f.name.trim();
     const fail = m => { ui.msg = m; render(); toast(m); };   // Meldung auch unten einblenden, die Zeile über dem Knopf übersieht man leicht
     const edit = ui.id, ex = edit ? st.ex[edit] : { kind: f.kind };
-    if (!edit && f.kind === "kraft" && f.pick !== "frei") {
+    if (!edit && !ui.lib && f.kind === "kraft" && f.pick !== "frei") {
       const sp = f.pick && splitOf(st, f.pick);
       if (!sp) return fail("Bitte wähle einen Split oder Freies Training.");
       addToDay(ui.ds, "s:" + sp.key, ui.fixed ? "plan" : f.scope);
@@ -1308,7 +1312,8 @@ const ACT = {
     } else fields = { name: name, track: f.track, min: Math.round(toNum(f.min)), kcal: Math.round(toNum(f.kcal)) };
     Object.assign(ex, fields);
     if (!edit) {
-      const id = uid(); st.ex[id] = ex; addToDay(ui.ds, id, ui.fixed ? "plan" : f.scope);
+      const id = uid(); st.ex[id] = ex;
+      if (ui.lib) ex.used = Date.now(); else addToDay(ui.ds, id, ui.fixed ? "plan" : f.scope);
       if (ex.kind === "kraft" && st.cat[ex.group] && st.cat[ex.group].indexOf(id) < 0) st.cat[ex.group].push(id);   // auch unter Splits bearbeiten wählbar
     }
     save(); back(); toast(edit ? "Gespeichert" : name + " angelegt");
