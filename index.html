@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12";window.WEB_CODE=34;window.WEB_NOTES=["Woche: „Trainingsplan bearbeiten“ und „Splits bearbeiten“ leuchten, solange ihr Menü offen ist","Graph-Knopf sitzt jetzt beim Fortschritt und öffnet ein Fenster mit allen Graphen auf einen Blick, der Pfeil oben führt zurück"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12.1";window.WEB_CODE=35;window.WEB_NOTES=["„Meine Übungen“: ausgeblendete Vorschläge stehen unter „Ausgeblendet“ und lassen sich mit einem Tipp zurückholen"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -853,7 +853,13 @@ VIEWS.form = () => {
   const mine = ids.filter(id => lastLog[id] && !st.ex[id].sample && !st.ex[id].nosug);
   const mineChip = id => '<span class="tab chipx"><button data-act="addexisting" data-id="' + id + '">' + dot(groupOf(st.ex[id]).color) + esc(st.ex[id].name) + '</button><button class="x" data-act="nosug" data-id="' + id + '" aria-label="' + esc(st.ex[id].name) + ' nicht mehr vorschlagen">' + I.x + '</button></span>';
   html += tab("mine", "Meine Übungen");
-  if (ui.mine) html += mine.length ? groupLists(mine, true).map(x => '<fieldset class="field"><legend>' + esc(x[0].name) + '</legend><div class="choices">' + x[1].map(mineChip).join("") + '</div></fieldset>').join("") : '<p class="muted small">Noch keine Übung eingetragen.</p>';
+  if (ui.mine) {
+    html += mine.length ? groupLists(mine, true).map(x => '<fieldset class="field"><legend>' + esc(x[0].name) + '</legend><div class="choices">' + x[1].map(mineChip).join("") + '</div></fieldset>').join("") : '<p class="muted small">Noch keine Übung eingetragen.</p>';
+    // ausgeblendete Vorschläge zurückholen (Ben, 2026-11-29): eigener Unterpunkt, antippen holt den Vorschlag zurück
+    const hidden = ids.filter(id => lastLog[id] && !st.ex[id].sample && st.ex[id].nosug), open = !!(ui.openG || {}).hidden;
+    if (hidden.length) html += '<div class="subfold"><button class="btn ghost slim fold sub" data-act="gfold" data-g="hidden" aria-expanded="' + open + '"><span class="row" style="gap:8px">Ausgeblendet<span class="muted small">' + hidden.length + '</span></span>' + I.down + '</button>' +
+      (open ? '<p class="muted small">Antippen holt den Vorschlag zurück.</p><div class="choices">' + hidden.map(id => '<button class="tab" data-act="unsug" data-id="' + id + '">' + I.plus + esc(st.ex[id].name) + '</button>').join("") + '</div>' : '') + '</div>';
+  }
   return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
 };
 
@@ -1324,6 +1330,7 @@ const ACT = {
   weekopen: () => { weekOpen = !weekOpen; kv.set("trainingsplaner.wochensessions", weekOpen); render(); },
   more: d => { const k = d.k || "more"; ui[k] = !ui[k]; render(); },
   gfold: d => { ui.openG = ui.openG || {}; ui.openG[d.g] = !ui.openG[d.g]; render(); },
+  unsug: d => { const ex = st.ex[d.id]; delete ex.nosug; save(); render(); toast(ex.name + " wird wieder vorgeschlagen"); },
   nosug: d => { const undo = snapshot(), ex = st.ex[d.id]; ex.nosug = true; save(); render(); toast(ex.name + " wird nicht mehr vorgeschlagen", undo); },
   splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
   split: d => go({ view: "split", key: d.key }),
