@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.11";window.WEB_CODE=33;window.WEB_NOTES=["Freies Training: unter „Mehr“ ist jede Muskelgruppe einzeln aufklappbar, eingerückt","„Meine Übungen“: Kreuzchen nimmt den Vorschlag weg, die Übung bleibt"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12";window.WEB_CODE=34;window.WEB_NOTES=["Woche: „Trainingsplan bearbeiten“ und „Splits bearbeiten“ leuchten, solange ihr Menü offen ist","Graph-Knopf sitzt jetzt beim Fortschritt und öffnet ein Fenster mit allen Graphen auf einen Blick, der Pfeil oben führt zurück"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -97,6 +97,16 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .exrow .item{flex:1}
 .exrow .icon{height:auto;min-height:48px;background:var(--surface);color:var(--muted)}
 .btn.slim{min-height:44px;font-size:16px}
+.btn.ghost.on{border-color:var(--kraft);background:var(--sel-bg);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--kraft)}
+.allg{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (display-mode:standalone){.allg{padding-top:calc(max(20px,env(safe-area-inset-top,0px)) + 24px)}}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gcard{background:var(--surface);border:none;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;color:inherit;min-width:0}
+.gcard .gname{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:15px;line-height:1.1;display:flex;align-items:center;gap:8px}
+.gcard .chart{height:110px}
+.gcard .nodata{min-height:110px;display:flex;align-items:center}
+@media (min-width:700px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.gcard .chart{height:170px}.gcard .nodata{min-height:170px}}
 .pday{background:var(--surface);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .pday-h{display:flex;align-items:center;gap:10px;min-height:44px}
 .pday-h .icon{width:44px;height:44px;background:var(--raise);flex-shrink:0}
@@ -493,6 +503,7 @@ window.appBack = () => {
   if ($(".sheet-wrap")) { closeSheet(); return true; }
   if ($(".pop")) { closePop(); return true; }
   if (tourAt >= 0) { tour(-1); return true; }
+  if (prog.all) { ACT.allclose(); return true; }
   if (stack.length) { back(); return true; }
   if (swipes() && current() !== 0) { show(0); return true; }
   return false;
@@ -506,6 +517,11 @@ function render() {
     el.innerHTML = view(); el.scrollTop = y; el.querySelectorAll(".wheel").forEach(setupWheel);
     const ob2 = el.querySelector(".orderbox"); if (ob2) ob2.scrollTop = oy;
   });
+  let ov = $(".allg");
+  if (prog.all) {
+    if (!ov) { ov = document.createElement("div"); ov.className = "allg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Alle Graphen"); document.body.append(ov); }
+    const oy = ov.scrollTop; ov.innerHTML = VIEWS.allgraphs(); ov.scrollTop = oy;
+  } else if (ov) ov.remove();
   drawCharts();
 }
 
@@ -634,7 +650,6 @@ VIEWS.week = () => {
     tiles += '<button class="tile' + (ds === t ? ' today' : '') + (ds === open ? ' sel' : '') + '"' + (ds === open ? ' aria-current="date"' : '') + ' style="background:' + dayBg(ds, k, 135) + ';color:' + (k === "rest" || k === "missed" ? tileInk(k) : inkOn((daySessions(st, ds)[0] || {}).color, tileInk(k))) + '" data-act="day" data-ds="' + ds + '" aria-label="' + WDL[i] + ' ' + fmt(ds) + ', ' + (k === "rest" || k === "missed" ? KIND[k] : summary(ds)) + (ds === t ? ', heute' : '') + '"><span class="cond">' + WD[i] + '</span><span class="num">' + parse(ds).getDate() + '</span></button>';
   }
   let html = '<header class="top"><div><h1 class="cond big">Woche <span class="acc">' + isoWeek(mon) + '</span></h1></div><div class="row">' +
-    '<button class="icon" data-act="progress" aria-label="Fortschritt">' + I.chart + '</button>' +
     '<button class="icon" id="set-btn" data-act="pop" aria-label="Einstellungen" aria-haspopup="dialog" aria-expanded="' + !!$(".pop") + '">' + I.gear + (upd ? '<b class="badge" aria-label="Update verfügbar">1</b>' : '') + '</button></div></header>' +
     '<div class="weekbar"><button class="icon" data-act="week" data-d="-1" aria-label="Vorige Woche">' + I.back + '</button><p class="muted">' + range + '</p>' +
     '<button class="icon" data-act="week" data-d="1" aria-label="Nächste Woche">' + I.next + '</button></div>' +
@@ -644,8 +659,10 @@ VIEWS.week = () => {
     (weekOpen ? '<div class="wsess" aria-label="Sessions pro Tag">' + boxes + '</div>' : "");
   if (weekOff !== 0) html += '<button class="btn ghost" data-act="thisweek">Zur aktuellen Woche</button>';
   else html += todayCard(t) + upcoming(t);
-  html += '<button class="btn ghost" data-act="planview">' + I.plus + 'Trainingsplan bearbeiten</button>' +
-    '<button class="btn ghost" data-act="splits">' + I.list + 'Splits bearbeiten</button>';
+  // Knopf leuchtet, solange sein Menü in der Mitte offen ist (auch Unterseiten), damit man es nach dem Wischen zur Woche sieht (Ben, 2026-11-29)
+  const trail = [ui].concat(stack).map(x => x.view), inPlan = trail.indexOf("plan") >= 0, inSplits = trail.some(v => ["splits", "split", "free", "kardiolist"].indexOf(v) >= 0);
+  const navBtn = (act, on, icon, text) => '<button class="btn ghost' + (on ? ' on" aria-current="page"' : '"') + ' data-act="' + act + '">' + icon + text + '</button>';
+  html += navBtn("planview", inPlan, I.plus, "Trainingsplan bearbeiten") + navBtn("splits", inSplits, I.list, "Splits bearbeiten");
   if (Object.keys(st.ex).some(id => st.ex[id].sample)) html += '<button class="btn ghost" data-act="nosamples">Beispiele entfernen</button>';
   const seen = {};
   for (let i = 0; i < 7; i++) daySessions(st, addDays(mon, i)).forEach(x => { seen[x.key] = seen[x.key] || [x.name, sessColor(x)]; });
@@ -914,15 +931,23 @@ const cardioLines = () => [
   { name: "Kalorien", unit: "kcal", base: [100, 50], pts: series(st, ex => ex.kind === "kardio", e => Number(e.kcal) || 0, resetOf("kardio")), color: "var(--ink)", dash: "7 5" }
 ];
 
+// Gruppen mit Graph: Kardio, alle Muskelgruppen, alte Split-Gruppen nur wenn benutzt
+const progGroups = () => [KARDIO].concat(GROUPS, SPLITS.filter(s => Object.keys(st.ex).some(id => st.ex[id].kind === "kraft" && st.ex[id].group === s.key)));
+function smallGraph(g) {
+  const cl = g.key === "kardio" ? cardioLines() : null;
+  const lines = cl ? [cl[0].pts.length ? cl[0] : cl[1]] : [{ pts: groupSeries(g.key), color: g.color }];
+  return graph(lines, { base: cl ? cl[cl[0].pts.length ? 0 : 1].base : VOL, label: "Verlauf " + g.name + ", letzte 3 Monate" });
+}
+// Fenster über allem: alle Graphen auf einer Fläche, antippen öffnet den Graphen groß, der Pfeil führt zurück zum Wischen (Ben, 2026-11-29)
+VIEWS.allgraphs = () => '<header class="head"><button class="icon" data-act="allclose" aria-label="Zurück">' + I.back + '</button><div class="col"><h1 class="cond h1">Alle Graphen</h1><p class="muted small">Letzte 3 Monate, antippen für die große Ansicht</p></div></header>' +
+  '<div class="ggrid">' + progGroups().map(g => '<button class="gcard" data-act="gopen" data-key="' + g.key + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + esc(g.name) + '</span>' + smallGraph(g) + '</button>').join("") + '</div>';
 VIEWS.progress = () => {
-  const all = [KARDIO].concat(GROUPS, SPLITS.filter(s => Object.keys(st.ex).some(id => st.ex[id].kind === "kraft" && st.ex[id].group === s.key)));
+  const all = progGroups();
   // Keine Auswahl-Knöpfe (Ben): Graph antippen öffnet ihn groß, der Pfeil führt zurück zur Übersicht
-  let html = '<header class="head">' + (prog.sel !== "alle" ? '<button class="icon" data-act="sel" data-key="alle" aria-label="Zurück zu allen Graphen">' + I.back + '</button>' : '') + '<div class="col"><h1 class="cond h1">Fortschritt</h1><p class="muted small">Bewegtes Gesamtgewicht, ohne Einheiten</p></div></header>';
+  let html = '<header class="head">' + (prog.sel !== "alle" ? '<button class="icon" data-act="sel" data-key="alle" aria-label="Zurück zu allen Graphen">' + I.back + '</button>' : '') + '<div class="col"><h1 class="cond h1">Fortschritt</h1><p class="muted small">Bewegtes Gesamtgewicht, ohne Einheiten</p></div><button class="icon" data-act="allgraphs" aria-label="Alle Graphen auf einen Blick">' + I.chart + '</button></header>';
   if (prog.sel === "alle") {
     html += '<div class="list">' + all.map(g => {
-      const cl = g.key === "kardio" ? cardioLines() : null;
-      const lines = cl ? [cl[0].pts.length ? cl[0] : cl[1]] : [{ pts: groupSeries(g.key), color: g.color }];
-      return '<button class="grow" data-act="sel" data-key="' + g.key + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + esc(g.name) + '</span><span class="gbox">' + graph(lines, { base: cl ? cl[cl[0].pts.length ? 0 : 1].base : VOL, label: "Verlauf " + g.name + ", letzte 3 Monate" }) + '</span></button>';
+      return '<button class="grow" data-act="sel" data-key="' + g.key + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + esc(g.name) + '</span><span class="gbox">' + smallGraph(g) + '</span></button>';
     }).join("") + '</div>';
     const any = Object.keys(st.reset || {}).length;
     return html + '<p class="muted small">Übungen mit Körpergewicht (0 kg) zählen nicht mit.</p>' +
@@ -1282,6 +1307,9 @@ const ACT = {
   week: d => { weekOff += Number(d.d); render(); },
   thisweek: () => { weekOff = 0; render(); },
   progress: () => show(2),
+  allgraphs: () => { prog.all = true; render(); const b = $(".allg [data-act=allclose]"); if (b) b.focus({ preventScroll: true }); },
+  allclose: () => { prog.all = false; render(); },
+  gopen: d => { prog.all = false; prog.sel = d.key; prog.pan = {}; render(); show(2); },
   settings: () => go({ view: "settings" }),
   sel: d => { prog.sel = d.key; prog.pan = {}; render(); },
   single: () => { prog.single = !prog.single; prog.pan = {}; render(); },
