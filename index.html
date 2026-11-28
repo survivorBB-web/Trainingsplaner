@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.10.3";window.WEB_CODE=21;window.WEB_NOTES=["Nacken ist jetzt eine eigene Muskelgruppe, getrennt von Schultern"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11";window.WEB_CODE=22;window.WEB_NOTES=["Session planen: Split wählen lädt alle seine Übungen in den Tag, Freies Training für einzelne Übungen, Kardio mit Laufband, Stairmaster, Fahrrad","Splits bearbeiten: Übungen pro Muskelgruppe an- und abwählen, eigene Übungen und Sessions, Reihenfolge ziehen","Woche: Pfeil unter den Tagen zeigt die Sessions als farbige Kästchen","Tag mit Session-Tabs, im Training listet „Danach“ alle Übungen der Session","Arme geteilt in Bizeps und Trizeps","Tageskacheln reagieren nicht mehr versehentlich beim Wischen (Trainingsplan verschwand)"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -70,6 +70,12 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tile .num{font-size:24px;line-height:1.05}
 .tile.today{outline:2px solid var(--kraft);outline-offset:2px}
 .tile.sel{box-shadow:inset 0 -4px 0 var(--ink)}
+.wtoggle{height:32px;margin:-10px 0 -6px;border:none;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
+.wtoggle svg{transition:transform .2s}
+.wtoggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.wsess{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:-8px}
+.wsess>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sbox{border-radius:6px;padding:5px 2px;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:11px;line-height:1.05;letter-spacing:.01em;color:#14181f;text-align:center;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
 .card{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .segs{display:grid;gap:4px}
 .seg{height:8px;border-radius:2px;background:var(--line)}
@@ -99,6 +105,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .status{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
 .status.ok{color:var(--ok);display:flex;align-items:center;gap:4px}
 .status svg{width:18px;height:18px}
+.item.next{min-height:52px;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.item.next.cur{background:var(--sel-bg);box-shadow:inset 0 0 0 2px var(--kraft)}
 .chip{font-size:13px;padding:4px 8px;border-radius:4px;color:#14181f;white-space:nowrap}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px}
 .panel{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -156,6 +164,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .input:focus{border-color:var(--kraft);outline:none}
 textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
 .choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices.recent{max-height:86px;overflow:hidden}
+.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.orow{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:4px 2px 4px 10px;min-height:58px}
+.orow .onum{width:20px;flex-shrink:0;color:var(--muted);font-size:17px;text-align:right}
+.orow.lift{background:var(--raise);box-shadow:0 12px 28px -10px var(--shadow),inset 0 0 0 2px var(--kraft);position:relative;z-index:2}
+.grip{width:48px;height:48px;flex-shrink:0;border:none;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;cursor:grab}
+.orow.lift .grip{cursor:grabbing;color:var(--kraft)}
 .choice{position:relative;display:block}
 .choice input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .choice>span{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;background:var(--raise);font-weight:600;border:2px solid transparent}
@@ -209,18 +224,72 @@ const GROUPS = [
   { key: "brust", name: "Brust", color: "#F6B99A", muscles: "Großer und kleiner Brustmuskel" },
   { key: "schulter", name: "Schultern", color: "#C8B4EA", muscles: "Vordere, seitliche und hintere Schulter" },
   { key: "nacken", name: "Nacken", color: "#D8A8A0", muscles: "Oberer Trapez, Nackenstrecker" },
-  { key: "arme", name: "Arme", color: "#9FD9E2", muscles: "Bizeps, Trizeps, Unterarme" }
+  { key: "bizeps", name: "Bizeps", color: "#9FD9E2", muscles: "Bizeps, Unterarme" },
+  { key: "trizeps", name: "Trizeps", color: "#B6BE8C", muscles: "Trizeps" }
 ];
-// Typische Splits: eine Übung kann statt einer Muskelgruppe einen Split haben. Gespeichert wie eine Gruppe (ex.group = key).
+// Splits: Sessions aus mehreren Muskelgruppen (Bens Zuordnung 2026-11-28). Ältere Übungen können noch einen Split als Gruppe haben (ex.group = key).
 const SPLITS = [
-  { key: "push", name: "Push", color: "#F59A9A", muscles: "Brust, vordere und seitliche Schulter, Trizeps" },
-  { key: "pull", name: "Pull", color: "#B8DB8E", muscles: "Latissimus, Trapez, Rautenmuskeln, hintere Schulter, Bizeps, Unterarme" },
-  { key: "oben", name: "Oberkörper", color: "#E7A6E0", muscles: "Brust, Latissimus, Trapez, Schultern, Bizeps, Trizeps" },
-  { key: "unten", name: "Unterkörper", color: "#E8C26E", muscles: "Quadrizeps, Beinbeuger, Gesäß, Waden, Rückenstrecker" },
-  { key: "ganz", name: "Ganzkörper", color: "#D9D2CA", muscles: "Beine, Gesäß, Rücken, Brust, Schultern, Arme, Bauch" }
+  { key: "push", name: "Push", color: "#F59A9A", muscles: "Brust, vordere und seitliche Schulter, Trizeps", groups: ["brust", "schulter", "trizeps"] },
+  { key: "pull", name: "Pull", color: "#B8DB8E", muscles: "Latissimus, Trapez, Rautenmuskeln, hintere Schulter, Bizeps, Unterarme", groups: ["or", "nacken", "bizeps"] },
+  { key: "oben", name: "Oberkörper", color: "#E7A6E0", muscles: "Brust, Latissimus, Trapez, Schultern, Bizeps, Trizeps", groups: ["brust", "or", "schulter", "nacken", "bizeps", "trizeps"] },
+  { key: "unten", name: "Unterkörper", color: "#E8C26E", muscles: "Quadrizeps, Beinbeuger, Gesäß, Waden, Rückenstrecker, Bauch", groups: ["beine", "po", "ur", "bauch"] },
+  { key: "ganz", name: "Ganzkörper", color: "#D9D2CA", muscles: "Beine, Gesäß, Rücken, Brust, Schultern, Nacken, Arme, Bauch", groups: ["beine", "po", "ur", "or", "bauch", "brust", "schulter", "nacken", "bizeps", "trizeps"] }
 ];
 const CATS = GROUPS.concat(SPLITS);
 const KARDIO = { key: "kardio", name: "Kardio", color: "#5B9BFF" };
+const FREE = { key: "frei", name: "Freies Training", color: "#FF8A3D" };
+const OWN_COLORS = ["#F59A9A", "#B8DB8E", "#E7A6E0", "#E8C26E", "#9FC6F5", "#F2C79B", "#C9B8F0", "#A9DCC8"];
+const KARDIO_PRESETS = ["Laufband", "Stairmaster", "Fahrrad"];
+// Bens Übungsliste pro Muskelgruppe (2026-11-28), * = im Split standardmäßig ausgewählt. Dieselbe Übung in zwei Gruppen ist eine Übung; ihre Graph-Gruppe ist die erste.
+const CATALOG = {
+  beine: "*Squats|Beinstrecker|*Beinbeuger|Beinpresse|Abduktoren Maschine|Adduktoren Maschine|Wadenhebemaschine|Bulgarian Split|Sissy Squats",
+  po: "Hip Thrust Maschine|Squats|Abduktoren Maschine|*Kickbacks",
+  ur: "*Hyperextensions|Rumänisches Kreuzheben",
+  or: "*Klimmzüge|Latzug|Rudern am Kabelzug|*T-Bar Rudern|Facepulls|Reverse Butterfly",
+  bauch: "*Crunches|Hängendes Beinheben|Bauchpresse|Russian Twists|Planks|Bicycle Crunches",
+  brust: "Bankdrücken|*Brustpresse|Schrägbank-Brustpresse|Butterfly|Cable Flys|Liegestütze|Dips",
+  schulter: "*Overheadpress|Seitheben|Seitheben Maschine|Reverse Butterfly",
+  nacken: "Shrugs|*Aufrechtes Rudern",
+  bizeps: "Bizeps Curls|*Bizeps-Maschine|Preacher Curls|Kabelzug-Curls|Hammer Curls",
+  trizeps: "*Cable Pushdowns|Overhead Cable Extensions|Dips|Skull Crushers"
+};
+const exKey = name => "k-" + name.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-");
+// Übungs-ids der Standard-Auswahl für diese Gruppen, ohne Doppelte
+function defaultPicks(names, groups) {
+  const out = [];
+  groups.forEach(g => (CATALOG[g] || "").split("|").forEach(n => { if (n[0] !== "*") return; const id = names[n.slice(1).toLowerCase()]; if (id && out.indexOf(id) < 0) out.push(id); }));
+  return out;
+}
+// Ältere Stände ergänzen: Arme wird Bizeps, Übungsliste und Splits anlegen. Gleichnamige vorhandene Übungen werden übernommen statt doppelt angelegt.
+function upgrade(s) {
+  for (const id in s.ex) if (s.ex[id].group === "arme") s.ex[id].group = "bizeps";
+  if (s.reset && s.reset.arme) { s.reset.bizeps = s.reset.arme; delete s.reset.arme; }
+  const byName = {};
+  for (const id in s.ex) { const k = s.ex[id].kind + ":" + s.ex[id].name.toLowerCase(); if (!s.ex[id].gone && !s.ex[id].sample && !byName[k]) byName[k] = id; }
+  if (!s.cat) {
+    s.cat = {};
+    GROUPS.forEach(g => {
+      s.cat[g.key] = CATALOG[g.key].split("|").map(n => {
+        const name = n.replace("*", ""), k = "kraft:" + name.toLowerCase();
+        if (!byName[k]) { byName[k] = exKey(name); s.ex[byName[k]] = { name: name, kind: "kraft", group: g.key, kg: 0, reps: 10, sets: 3 }; }
+        return byName[k];
+      });
+    });
+  }
+  if (!s.splits) {
+    s.splits = {};
+    const names = {}; for (const k in byName) if (k.indexOf("kraft:") === 0) names[k.slice(6)] = byName[k];
+    SPLITS.forEach(sp => { s.splits[sp.key] = { groups: sp.groups.slice(), ids: defaultPicks(names, sp.groups) }; });
+  }
+  return s;
+}
+const okEx = (s, id) => !!s.ex[id] && !s.ex[id].gone;
+function splitOf(s, key) {
+  const d = s.splits && s.splits[key];
+  if (!d) return null;
+  const base = SPLITS.find(x => x.key === key) || {};
+  return { key: key, name: d.name || base.name, color: d.color || base.color, groups: d.groups, ids: d.ids.filter(id => okEx(s, id)), own: !!d.own };
+}
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const parse = s => { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
@@ -237,10 +306,21 @@ function planWeek(st, ds) {
   const r = st.rhythm === 2 ? 2 : 1, w = Math.floor(daysBetween(st.start, monday(ds)) / 7);
   return ((w % r) + r) % r;
 }
-// Übungen eines Tages: eine Änderung nur für diesen Tag geht vor, sonst die Wochenvorlage.
-function dayList(st, ds) {
-  return (st.days[ds] || st.plan[planWeek(st, ds)][weekday(ds)]).filter(id => st.ex[id]);
+// Einträge eines Tages: eine Änderung nur für diesen Tag geht vor, sonst die Wochenvorlage. "s:push" verweist auf einen Split, sonst eine Übungs-id.
+const dayRaw = (st, ds) => st.days[ds] || st.plan[planWeek(st, ds)][weekday(ds)];
+// Sessions eines Tages: jeder Split für sich, freie Kraftübungen zusammen als „Freies Training“, Kardio zusammen. Jede Übung nur einmal.
+function daySessions(st, ds) {
+  const out = [], seen = [], free = [], kar = [];
+  const take = id => okEx(st, id) && seen.indexOf(id) < 0 && seen.push(id);
+  dayRaw(st, ds).forEach(x => {
+    if (x.indexOf("s:") === 0) { const sp = splitOf(st, x.slice(2)); if (sp) out.push({ key: x, name: sp.name, color: sp.color, ids: sp.ids.filter(take) }); }
+    else if (take(x)) (st.ex[x].kind === "kardio" ? kar : free).push(x);
+  });
+  if (free.length) out.push({ key: "frei", name: FREE.name, color: FREE.color, ids: free });
+  if (kar.length) out.push({ key: "kardio", name: KARDIO.name, color: KARDIO.color, ids: kar });
+  return out.filter(x => x.ids.length);
 }
+function dayList(st, ds) { return [].concat.apply([], daySessions(st, ds).map(x => x.ids)); }
 const hasEntry = e => !!e && ((e.sets && e.sets.length > 0) || e.min > 0 || e.kcal > 0);
 function entryDone(ex, e) {
   if (!e) return false;
@@ -308,7 +388,10 @@ const I = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
-  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" style="stroke-width:3.2"/></svg>'
 };
 
 /* Speichern: in der Android-App als Datei, im Browser im Browser-Speicher, im Artifact zusätzlich in der Datenbank. */
@@ -332,7 +415,7 @@ function withSamples(s0) {
   return s0;
 }
 const firstRun = !valid(kv.get(KEY, null));
-let st = valid(kv.get(KEY, null)) || withSamples(newState(today()));
+let st = upgrade(valid(kv.get(KEY, null)) || withSamples(newState(today())));
 let db = null, dbTimer = null;
 function save() {
   const s = JSON.stringify(st);
@@ -353,14 +436,14 @@ function writeReminders() {
     const log = st.log[ds] || {};
     if (d === 0 && list.every(id => entryDone(st.ex[id], log[id]))) continue;
     const p = parse(ds); p.setHours(+hm.slice(0, 2), +hm.slice(3, 5), 0, 0);
-    if (p.getTime() > now) events.push({ at: p.getTime(), title: "Training heute", text: summary(list), id: 100 + d });
+    if (p.getTime() > now) events.push({ at: p.getTime(), title: "Training heute", text: summary(ds), id: 100 + d });
   }
   rm.events = events;
   kv.set(RM_KEY, rm);
 }
 
 /* Drei Bereiche: links die Woche, in der Mitte Tag, Übung, Formular oder Einstellungen (mit eigenem Zurück), rechts der Fortschritt. */
-let weekOff = 0;
+let weekOff = 0, weekOpen = !!kv.get("trainingsplaner.wochensessions", false);
 const prog = { sel: "alle", single: false, pan: {} };
 const stack = [];
 // Mitte beim Start wie in der Probe: die nächste offene Übung von heute, sonst der heutige Tag.
@@ -503,11 +586,7 @@ function target(ex) {
   if (ex.track !== "dauer") p.push(ex.kcal + " kcal");
   return p.join(" · ");
 }
-function summary(list) {
-  const names = [];
-  list.forEach(id => { const ex = st.ex[id], n = ex.kind === "kardio" ? ex.name : groupOf(ex).name; if (names.indexOf(n) < 0) names.push(n); });
-  return names.join(" · ");
-}
+const summary = ds => daySessions(st, ds).map(x => x.name).join(" · ");
 function dayTitle(ds) { const d = parse(ds); return WDL[weekday(ds)] + ", " + d.getDate() + ". " + MON[d.getMonth()]; }
 function planLabel(ds) { return AB(st) ? "Plan " + "AB"[planWeek(st, ds)] : ""; }
 
@@ -516,8 +595,9 @@ const VIEWS = {};
 VIEWS.week = () => {
   const t = today(), mon = addDays(monday(t), weekOff * 7), sun = addDays(mon, 6), dm = parse(mon), ds2 = parse(sun), open = ui.ds;
   const range = dm.getDate() + "." + (dm.getMonth() !== ds2.getMonth() ? " " + MONS[dm.getMonth()] : "") + "–" + ds2.getDate() + ". " + MONS[ds2.getMonth()] + (AB(st) ? " · " + planLabel(mon) + " von 2" : "");
-  let tiles = "";
+  let tiles = "", boxes = "";
   for (let i = 0; i < 7; i++) {
+    if (weekOpen) boxes += "<div>" + daySessions(st, addDays(mon, i)).map(x => "<span class=\"sbox\" style=\"background:" + x.color + "\">" + boxName(x.name) + "</span>").join("") + "</div>";
     const ds = addDays(mon, i), k = dayKind(st, ds, t);
     tiles += '<button class="tile' + (ds === t ? ' today' : '') + (ds === open ? ' sel' : '') + '"' + (ds === open ? ' aria-current="date"' : '') + ' style="background:' + tileBg(k) + ';color:' + tileInk(k) + '" data-act="day" data-ds="' + ds + '" aria-label="' + WDL[i] + ' ' + fmt(ds) + ', ' + KIND[k] + (ds === t ? ', heute' : '') + '"><span class="cond">' + WD[i] + '</span><span class="num">' + parse(ds).getDate() + '</span></button>';
   }
@@ -526,10 +606,14 @@ VIEWS.week = () => {
     '<button class="icon" id="set-btn" data-act="pop" aria-label="Einstellungen" aria-haspopup="dialog" aria-expanded="' + !!$(".pop") + '">' + I.gear + (upd ? '<b class="badge" aria-label="Update verfügbar">1</b>' : '') + '</button></div></header>' +
     '<div class="weekbar"><button class="icon" data-act="week" data-d="-1" aria-label="Vorige Woche">' + I.back + '</button><p class="muted">' + range + '</p>' +
     '<button class="icon" data-act="week" data-d="1" aria-label="Nächste Woche">' + I.next + '</button></div>' +
-    '<div class="tiles" role="group" aria-label="Tage der Woche">' + tiles + '</div>';
+    '<div class="tiles" role="group" aria-label="Tage der Woche">' + tiles + '</div>' +
+    // Pfeil unter den Tagen: klappt pro Tag die Sessions als farbige Kästchen aus (Bens Wunsch)
+    '<button class="wtoggle" data-act="weekopen" aria-expanded="' + weekOpen + '" aria-label="' + (weekOpen ? "Sessions ausblenden" : "Sessions pro Tag zeigen") + '">' + I.down + '</button>' +
+    (weekOpen ? '<div class="wsess" aria-label="Sessions pro Tag">' + boxes + '</div>' : "");
   if (weekOff !== 0) html += '<button class="btn ghost" data-act="thisweek">Zur aktuellen Woche</button>';
   else html += todayCard(t) + upcoming(t);
-  html += '<button class="btn ghost" data-act="planview">' + I.plus + 'Trainingsplan bearbeiten</button>';
+  html += '<button class="btn ghost" data-act="planview">' + I.plus + 'Trainingsplan bearbeiten</button>' +
+    '<button class="btn ghost" data-act="splits">' + I.list + 'Splits bearbeiten</button>';
   if (Object.keys(st.ex).some(id => st.ex[id].sample)) html += '<button class="btn ghost" data-act="nosamples">Beispiele entfernen</button>';
   html += '<div class="legend">' + [["Kraft", COLORS.kraft], ["Kardio", COLORS.kardio], ["Ruhetag", COLORS.rest], ["Verpasst", COLORS.missed]].map(l => '<span><span class="sw" style="background:' + l[1] + '"></span>' + l[0] + '</span>').join("") + '</div>';
   return html;
@@ -540,12 +624,12 @@ function todayCard(t) {
   if (!list.length) {
     const first = !Object.keys(st.ex).length;
     return '<article class="card">' + lbl + '<h2 class="cond h2">' + (first ? 'Los geht’s' : 'Ruhetag') + '</h2><p class="muted">' +
-      (first ? 'Lege deine erste Übung für heute an oder tippe oben auf einen anderen Tag.' : 'Heute steht nichts im Plan.') + '</p>' +
-      '<button class="btn" data-act="' + (first ? 'form' : 'day') + '" data-ds="' + t + '">' + (first ? 'Erste Übung anlegen' : 'Tag öffnen') + '</button></article>';
+      (first ? 'Plane deine erste Session für heute oder tippe oben auf einen anderen Tag.' : 'Heute steht nichts im Plan.') + '</p>' +
+      '<button class="btn" data-act="' + (first ? 'form' : 'day') + '" data-ds="' + t + '">' + (first ? 'Erste Session planen' : 'Tag öffnen') + '</button></article>';
   }
   const log = st.log[t] || {}, done = list.filter(id => entryDone(st.ex[id], log[id])), nextId = list.find(id => !entryDone(st.ex[id], log[id]));
   const segs = list.map(id => '<span class="seg' + (done.indexOf(id) >= 0 ? ' done' : id === nextId ? ' now' : '') + '"></span>').join("");
-  return '<article class="card">' + lbl + '<h2 class="cond h2">' + esc(summary(list)) + '</h2>' +
+  return '<article class="card">' + lbl + '<h2 class="cond h2">' + esc(summary(t)) + '</h2>' +
     '<div class="segs" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))" role="img" aria-label="' + done.length + ' von ' + list.length + ' Übungen erledigt">' + segs + '</div>' +
     '<p class="muted small">' + done.length + ' von ' + list.length + ' Übungen erledigt</p>' +
     (nextId ? '<button class="btn" data-act="ex" data-ds="' + t + '" data-id="' + nextId + '">Weiter mit ' + esc(st.ex[nextId].name) + '</button>'
@@ -558,25 +642,48 @@ function upcoming(t) {
     const ds = addDays(t, i), list = dayList(st, ds);
     if (!list.length) continue;
     const k = dayKind(st, ds, t), pl = planLabel(ds);
-    rows.push('<button class="item" data-act="day" data-ds="' + ds + '"><span class="bar" style="background:' + (k === "mix" ? "linear-gradient(180deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k]) + '"></span><span class="col"><span class="name">' + esc(summary(list)) + '</span><span class="muted small">' + WDL[weekday(ds)] + ' ' + fmt(ds) + ' · ' + KIND[k] + (pl ? ' · ' + pl : '') + '</span></span></button>');
+    rows.push('<button class="item" data-act="day" data-ds="' + ds + '"><span class="bar" style="background:' + (k === "mix" ? "linear-gradient(180deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k]) + '"></span><span class="col"><span class="name">' + esc(summary(ds)) + '</span><span class="muted small">' + WDL[weekday(ds)] + ' ' + fmt(ds) + ' · ' + KIND[k] + (pl ? ' · ' + pl : '') + '</span></span></button>');
   }
   return rows.length ? '<section class="list" aria-label="Als Nächstes"><span class="label">Als Nächstes</span>' + rows.join("") + '</section>' : '';
 }
 
+// Tag: oben die Sessions als Tabs (z. B. Push und Kardio), darunter die Übungen der gewählten Session, dann starten
+// Nächste offene Übung: von oben in der eigenen Session, danach im ganzen Tag
+function nextOpen(ds, id) {
+  const log = st.log[ds] || {}, open = x => x !== id && !entryDone(st.ex[x], log[x]), s = sessOf(ds, id);
+  return (s && s.ids.find(open)) || dayList(st, ds).find(open);
+}
+const allSplits = () => Object.keys(st.splits).map(k => splitOf(st, k));
+// Übungen einer Muskelgruppe: Bens Liste plus eigene, ohne gelöschte
+const byGroup = g => { const out = (st.cat[g] || []).slice(); Object.keys(st.ex).forEach(id => { if (st.ex[id].kind === "kraft" && st.ex[id].group === g && out.indexOf(id) < 0) out.push(id); }); return out.filter(id => okEx(st, id)); };
+const sessOf = (ds, id) => daySessions(st, ds).find(x => x.ids.indexOf(id) >= 0);
+function pickSess(ds) {
+  const ss = daySessions(st, ds), log = st.log[ds] || {};
+  return ss.find(x => x.key === ui.sess) || ss.find(x => x.ids.some(id => !entryDone(st.ex[id], log[id]))) || ss[0];
+}
+function exStatus(ex, e) {
+  return entryDone(ex, e) ? '<span class="status ok">' + I.check + 'erledigt</span>'
+    : ex.kind === "kraft" && e && e.sets && e.sets.length ? '<span class="status">' + e.sets.length + ' von ' + ex.sets + ' Sätzen</span>' : '<span class="status">offen</span>';
+}
 VIEWS.day = () => {
-  const ds = ui.ds, t = today(), list = dayList(st, ds), k = dayKind(st, ds, t), log = st.log[ds] || {};
+  const ds = ui.ds, t = today(), list = dayList(st, ds), k = dayKind(st, ds, t), log = st.log[ds] || {}, ss = daySessions(st, ds), cur = pickSess(ds);
   const done = list.filter(id => entryDone(st.ex[id], log[id])).length;
   const sub = KIND[k] + (list.length ? " · " + done + " von " + list.length + " erledigt" : "") + (planLabel(ds) ? " · " + planLabel(ds) : "") + (st.days[ds] ? " · nur dieser Tag geändert" : "");
   let html = head(dayTitle(ds), sub);
-  if (!list.length) html += '<p class="empty">Ruhetag. Lege eine Übung an, dann wird daraus ein Trainingstag.</p>';
-  html += '<div class="list">' + list.map(id => {
-    const ex = st.ex[id], g = groupOf(ex), e = log[id], ok = entryDone(ex, e);
-    const status = ok ? '<span class="status ok">' + I.check + 'erledigt</span>'
-      : ex.kind === "kraft" && e && e.sets.length ? '<span class="status">' + e.sets.length + ' von ' + ex.sets + ' Sätzen</span>' : '<span class="status">offen</span>';
-    return '<div class="exrow"><button class="item" data-act="ex" data-ds="' + ds + '" data-id="' + id + '"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + (ex.sample ? '<span class="tagx">Beispiel</span>' : '') + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' + status + '</button>' +
-      '<button class="icon" data-act="remove" data-id="' + id + '" aria-label="' + esc(ex.name) + ' entfernen">' + I.x + '</button></div>';
-  }).join("") + '</div>';
-  return html + '<button class="btn ghost" data-act="form">' + I.plus + 'Übung hinzufügen</button>';
+  if (!cur) html += '<p class="empty">Ruhetag. Plane eine Session, dann wird daraus ein Trainingstag.</p>';
+  else {
+    html += '<div class="tabs" role="tablist" aria-label="Sessions">' + ss.map(x => '<button class="tab" role="tab" aria-selected="' + (x.key === cur.key) + '" data-act="sess" data-key="' + x.key + '"><span class="dot" style="background:' + x.color + '"></span>' + esc(x.name) + '</button>').join("") + '</div>';
+    const split = cur.key.indexOf("s:") === 0, nx = cur.ids.find(id => !entryDone(st.ex[id], log[id])), started = cur.ids.some(id => hasEntry(log[id]));
+    html += '<div class="list">' + cur.ids.map(id => {
+      const ex = st.ex[id], g = groupOf(ex);
+      return '<div class="exrow"><button class="item" data-act="ex" data-ds="' + ds + '" data-id="' + id + '"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + (ex.sample ? '<span class="tagx">Beispiel</span>' : '') + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' + exStatus(ex, log[id]) + '</button>' +
+        (split ? '' : '<button class="icon" data-act="remove" data-id="' + id + '" aria-label="' + esc(ex.name) + ' entfernen">' + I.x + '</button>') + '</div>';
+    }).join("") + '</div>';
+    if (nx) html += '<button class="btn big" data-act="ex" data-ds="' + ds + '" data-id="' + nx + '">' + (started ? 'Weiter mit ' + esc(st.ex[nx].name) : 'Training starten') + '</button>';
+    else html += '<p class="status ok" style="justify-content:center">' + I.check + esc(cur.name) + ' geschafft</p>';
+    html += '<button class="btn ghost slim" data-act="remove" data-key="' + cur.key + '">' + esc(cur.name) + ' aus dem Tag nehmen</button>';
+  }
+  return html + '<button class="btn ghost" data-act="form">' + I.plus + 'Session planen</button>';
 };
 
 VIEWS.ex = () => {
@@ -592,7 +699,7 @@ VIEWS.ex = () => {
       ? '<span class="num v">' + num(Math.max.apply(null, last.e.sets.map(s => s.kg))) + ' kg</span><span class="num" style="font-size:17px">' + last.e.sets.map(s => s.reps).join(" · ") + '</span>'
       : (last.e.min > 0 ? '<span class="num v">' + last.e.min + ' min</span>' : '') + (last.e.kcal > 0 ? '<span class="num" style="font-size:18px">' + last.e.kcal + ' kcal</span>' : ''))
       : '<span class="small muted">Noch kein Eintrag</span>') + '</div></aside>';
-  const list = dayList(st, ds), log = st.log[ds] || {}, after = list.slice(list.indexOf(id) + 1).concat(list.slice(0, list.indexOf(id))).find(x => !entryDone(st.ex[x], log[x]));
+  const log = st.log[ds] || {}, ses = sessOf(ds, id), after = nextOpen(ds, id);
   if (ex.kind === "kraft") {
     const sets = (e && e.sets) || [], n = sets.length, lastSet = sets[n - 1], full = n >= ex.sets;
     if (ui.kg == null) ui.kg = num(lastSet ? lastSet.kg : ex.kg);
@@ -612,7 +719,11 @@ VIEWS.ex = () => {
     html += '<button class="btn big" data-act="savecardio">' + (hasEntry(e) ? 'Änderung speichern' : 'Speichern') + '</button>';
     if (hasEntry(e)) html += '<button class="btn ghost" data-act="delcardio">Eintrag löschen</button>';
   }
-  if (after) html += '<button class="item" data-act="ex" data-ds="' + ds + '" data-id="' + after + '" style="border:1px solid var(--line);background:transparent"><span class="label">Danach</span><span class="col"><span class="name">' + esc(st.ex[after].name) + '</span></span><span class="num muted" style="font-size:17px">' + target(st.ex[after]) + '</span></button>';
+  // Danach: alle Übungen der Session zum Scrollen, antippen wechselt (Reihenfolge aus Splits bearbeiten)
+  if (ses && ses.ids.length > 1) html += '<section class="list" aria-label="Übungen der Session"><span class="label">Danach · ' + esc(ses.name) + '</span>' + ses.ids.map(x => {
+    const xe = st.ex[x], now = x === id;
+    return '<button class="item next' + (now ? ' cur" aria-current="step"' : '"') + ' data-act="swap" data-id="' + x + '"><span class="sw" style="background:' + groupOf(xe).color + '"></span><span class="col"><span class="name">' + esc(xe.name) + '</span><span class="muted small">' + target(xe) + '</span></span>' + (now ? '<span class="status">jetzt</span>' : exStatus(xe, log[x])) + '</button>';
+  }).join("") + '</section>';
   return html;
 };
 
@@ -624,29 +735,62 @@ function stepper(field, label, unit, step) {
 }
 
 VIEWS.form = () => {
-  const f = ui.f, edit = !!ui.id, ds = ui.ds, pl = planLabel(ds);
+  const f = ui.f, edit = !!ui.id, ds = ui.ds, pl = planLabel(ds), msg = '<p class="msg" role="status">' + (ui.msg || '') + '</p>';
   const radio = (name, value, text, extra) => '<label class="choice"><input type="radio" name="' + name + '" value="' + value + '" data-radio="' + name + '"' + (f[name] === value ? ' checked' : '') + '><span>' + (extra || '') + text + '</span></label>';
+  const dot = c => '<span class="dot" style="background:' + c + '"></span>';
   const numField = (key, label) => '<div class="field"><span>' + label + '</span>' + wheel('<input class="input num" style="font-size:22px" inputmode="decimal" autocomplete="off" data-f="' + key + '" value="' + esc(f[key]) + '" aria-label="' + label + '">', key) + '</div>';
-  let html = head(edit ? "Übung ändern" : "Neue Übung", ui.fixed ? "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "") : dayTitle(ds));
-  if (!edit) {
-    const inDay = dayList(st, ds), others = Object.keys(st.ex).filter(id => inDay.indexOf(id) < 0).sort((a, b) => st.ex[a].name.localeCompare(st.ex[b].name));
-    if (!ui.fixed) html += '<fieldset class="field"><legend>Gilt für</legend><div class="choices">' + radio("scope", "plan", "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")) + radio("scope", "day", "Nur am " + fmt(ds)) + '</div></fieldset>';
-    if (others.length) html += '<fieldset class="field"><legend>Schon angelegt, antippen zum Hinzufügen</legend><div class="choices">' + others.map(id => '<button class="tab" data-act="addexisting" data-id="' + id + '"><span class="dot" style="background:' + groupOf(st.ex[id]).color + '"></span>' + esc(st.ex[id].name) + '</button>').join("") + '</div></fieldset><div class="sep"></div>';
+  // Name, Gruppe und Ziel: beim Ändern immer, beim Planen nur unter Freies Training und Kardio (Bens Wunsch)
+  const exFields = () => {
+    let h = '<label class="field"><span>Name der Übung</span><input class="input" data-f="name" value="' + esc(f.name) + '" placeholder="' + (f.kind === "kraft" ? 'z. B. Kniebeugen' : 'z. B. Rudergerät') + '" autocomplete="off"></label>';
+    if (f.kind === "kraft") {
+      const cat = g => radio("group", g.key, esc(g.name), dot(g.color)), sel = CATS.find(g => g.key === f.group);
+      h += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + '</div></fieldset>';
+      if (SPLITS.some(s => s.key === f.group)) h += '<fieldset class="field"><legend>Oder ein Split (alte Einteilung)</legend><div class="choices">' + SPLITS.map(cat).join("") + '</div></fieldset>';
+      if (sel) h += '<p class="trains"><span class="label">Trainiert</span>' + esc(sel.muscles) + '</p>';
+      return h + '<div class="trio">' + numField("kg", "Ziel Gewicht (kg)") + numField("reps", "Ziel Reps") + numField("sets", "Ziel Sätze") + '</div>';
+    }
+    h += '<fieldset class="field"><legend>Eintragen</legend><div class="choices">' + radio("track", "dauer", "Dauer") + radio("track", "kcal", "Kalorien") + radio("track", "beides", "Beides") + '</div></fieldset>';
+    return h + '<div class="duo">' + (f.track !== "kcal" ? numField("min", "Ziel Dauer (min)") : '') + (f.track !== "dauer" ? numField("kcal", "Ziel Kalorien") : '') + '</div>';
+  };
+  const sub = ui.fixed ? "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "") : dayTitle(ds);
+  if (edit) return head("Übung ändern", sub) + exFields() + msg +
+    '<button class="btn big" data-act="saveform">Speichern</button><p class="muted small">Das neue Ziel gilt für diese Übung im ganzen Plan.</p>';
+
+  let html = head("Session planen", sub);
+  if (!ui.fixed) html += '<fieldset class="field"><legend>Gilt für</legend><div class="choices">' + radio("scope", "plan", "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")) + radio("scope", "day", "Nur am " + fmt(ds)) + '</div></fieldset>';
+  html += '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>';
+  const inDay = dayList(st, ds), avail = id => okEx(st, id) && inDay.indexOf(id) < 0;
+  const chip = id => '<button class="tab" data-act="addexisting" data-id="' + id + '">' + dot(groupOf(st.ex[id]).color) + esc(st.ex[id].name) + '</button>';
+  if (f.kind === "kardio") {
+    // Drei vorgespeicherte Kardio-Übungen, dazu schon angelegte
+    const names = KARDIO_PRESETS.slice();
+    Object.keys(st.ex).forEach(id => { const ex = st.ex[id]; if (ex.kind === "kardio" && okEx(st, id) && names.indexOf(ex.name) < 0) names.push(ex.name); });
+    const shown = names.filter(n => !inDay.some(id => st.ex[id].kind === "kardio" && st.ex[id].name === n));
+    if (shown.length) html += '<fieldset class="field"><legend>Antippen zum Hinzufügen</legend><div class="choices">' + shown.map(n => '<button class="tab" data-act="kpreset" data-name="' + esc(n) + '">' + dot(KARDIO.color) + esc(n) + '</button>').join("") + '</div></fieldset>';
+    return html + '<div class="sep"></div><span class="label">Andere Kardio-Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
   }
-  html += '<label class="field"><span>Name der Übung</span><input class="input" data-f="name" value="' + esc(f.name) + '" placeholder="z. B. Kniebeugen" autocomplete="off"></label>';
-  if (!edit) html += '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>';
-  if (f.kind === "kraft") {
-    const cat = g => radio("group", g.key, esc(g.name), '<span class="dot" style="background:' + g.color + '"></span>'), sel = CATS.find(g => g.key === f.group);
-    html += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + '</div></fieldset>';
-    html += '<fieldset class="field"><legend>Oder ein Split</legend><div class="choices">' + SPLITS.map(cat).join("") + '</div></fieldset>';
-    if (sel) html += '<p class="trains"><span class="label">Trainiert</span>' + esc(sel.muscles) + '</p>';
-    html += '<div class="trio">' + numField("kg", "Ziel Gewicht (kg)") + numField("reps", "Ziel Reps") + numField("sets", "Ziel Sätze") + '</div>';
-  } else {
-    html += '<fieldset class="field"><legend>Eintragen</legend><div class="choices">' + radio("track", "dauer", "Dauer") + radio("track", "kcal", "Kalorien") + radio("track", "beides", "Beides") + '</div></fieldset>';
-    html += '<div class="duo">' + (f.track !== "kcal" ? numField("min", "Ziel Dauer (min)") : '') + (f.track !== "dauer" ? numField("kcal", "Ziel Kalorien") : '') + '</div>';
+  html += '<fieldset class="field"><legend>Split</legend><div class="choices">' + allSplits().map(sp => radio("pick", sp.key, esc(sp.name), dot(sp.color))).join("") + radio("pick", "frei", FREE.name, dot(FREE.color)) + '</div></fieldset>';
+  if (!f.pick) return html + msg;
+  if (f.pick !== "frei") {
+    const sp = splitOf(st, f.pick);
+    html += '<p class="trains"><span class="label">' + esc(sp.groups.map(g => (GROUPS.find(x => x.key === g) || {}).name).join(" · ")) + '</span>' +
+      (sp.ids.length ? esc(sp.ids.map(id => st.ex[id].name).join(" · ")) : 'Noch keine Übungen ausgewählt.') + '</p>';
+    return html + msg + '<button class="btn big" data-act="saveform">' + esc(sp.name) + ' planen</button><p class="muted small">Übungen und Reihenfolge änderst du unter „Splits bearbeiten“. Der Plan ändert sich dann mit.</p>';
   }
-  return html + '<p class="msg" role="status">' + (ui.msg || '') + '</p><button class="btn big" data-act="saveform">' + (edit ? 'Speichern' : 'Übung anlegen') + '</button>' +
-    (edit ? '<p class="muted small">Das neue Ziel gilt für diese Übung im ganzen Plan.</p>' : '');
+  // Freies Training: oben zwei Reihen zuletzt benutzter Übungen, „Mehr“ zeigt alle nach Muskelgruppe
+  const ids = Object.keys(st.ex).filter(id => avail(id) && st.ex[id].kind === "kraft");
+  // zuletzt benutzt: hinzugefügt oder zuletzt eingetragen (ältere Übungen haben nur Einträge)
+  const lastLog = {}; Object.keys(st.log).forEach(d => Object.keys(st.log[d]).forEach(id => { if (!lastLog[id] || lastLog[id] < d) lastLog[id] = d; }));
+  const when = id => Math.max(st.ex[id].used || 0, lastLog[id] ? parse(lastLog[id]).getTime() : 0);
+  const recent = ids.filter(when).sort((a, b) => when(b) - when(a));
+  html += '<fieldset class="field"><legend>Zuletzt benutzt, antippen zum Hinzufügen</legend>' +
+    (recent.length ? '<div class="choices recent">' + recent.map(chip).join("") + '</div>' : '<p class="muted small">Noch keine. Unter „Mehr“ stehen alle Übungen.</p>') +
+    '<button class="btn ghost slim" data-act="more" aria-expanded="' + !!ui.more + '">' + (ui.more ? 'Weniger zeigen' : 'Mehr') + '</button></fieldset>';
+  if (ui.more) html += GROUPS.map(g => {
+    const gi = byGroup(g.key).filter(id => ids.indexOf(id) >= 0);
+    return gi.length ? '<fieldset class="field"><legend>' + esc(g.name) + '</legend><div class="choices">' + gi.map(chip).join("") + '</div></fieldset>' : '';
+  }).join("");
+  return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
 };
 
 /* Graphen: rechts steht immer heute, das Raster wandert mit der Zeit nach links. Klein: 3 Monate, Raster ab 100. Groß: 4 Monate, Raster ab 50, mit dem Finger verschiebbar.
@@ -768,17 +912,133 @@ VIEWS.plan = () => {
   if (ab) html += '<fieldset class="field"><legend>Diese Woche ist</legend><div class="choices">' + opt("week", "A", "Plan A", !thisB) + opt("week", "B", "Plan B", thisB) + '</div></fieldset>' +
     '<div class="tabs" role="tablist" aria-label="Plan wählen">' + ["A", "B"].map((n, i) => '<button class="tab" role="tab" aria-selected="' + (p === i) + '" data-act="pw" data-p="' + i + '">Plan ' + n + '</button>').join("") + '</div>';
   for (let w = 0; w < 7; w++) {
-    const ids = st.plan[p][w].filter(id => st.ex[id]), kr = ids.some(id => st.ex[id].kind === "kraft"), ka = ids.some(id => st.ex[id].kind === "kardio");
+    const raw = st.plan[p][w].filter(x => x.indexOf("s:") === 0 ? splitOf(st, x.slice(2)) : okEx(st, x));
+    const ids = [].concat.apply([], raw.map(x => x.indexOf("s:") === 0 ? splitOf(st, x.slice(2)).ids : [x])), kr = ids.some(id => st.ex[id].kind === "kraft"), ka = ids.some(id => st.ex[id].kind === "kardio");
     const k = !ids.length ? "rest" : kr && ka ? "mix" : kr ? "kraft" : "kardio";
-    html += '<section class="pday" aria-label="' + WDL[w] + '"><div class="pday-h"><span class="sw" style="background:' + (k === "mix" ? "linear-gradient(90deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k]) + '"></span><span class="cond">' + WDL[w] + '</span><span class="muted small">' + KIND[k] + '</span><button class="icon" data-act="planadd" data-ds="' + planDate(p, w) + '" aria-label="Übung am ' + WDL[w] + ' hinzufügen">' + I.plus + '</button></div>' +
-      ids.map(id => { const ex = st.ex[id], g = groupOf(ex);
+    html += '<section class="pday" aria-label="' + WDL[w] + '"><div class="pday-h"><span class="sw" style="background:' + (k === "mix" ? "linear-gradient(90deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k]) + '"></span><span class="cond">' + WDL[w] + '</span><span class="muted small">' + KIND[k] + '</span><button class="icon" data-act="planadd" data-ds="' + planDate(p, w) + '" aria-label="Session am ' + WDL[w] + ' planen">' + I.plus + '</button></div>' +
+      raw.map(id => { if (id.indexOf("s:") === 0) { const sp = splitOf(st, id.slice(2));
+          return '<div class="exrow"><button class="item" data-act="split" data-key="' + sp.key + '"><span class="sw" style="background:' + sp.color + '"></span><span class="col"><span class="name">' + esc(sp.name) + '</span><span class="muted small">' + sp.ids.length + (sp.ids.length === 1 ? ' Übung' : ' Übungen') + ' · Split</span></span></button>' +
+            '<button class="icon" data-act="planrm" data-id="' + id + '" data-p="' + p + '" data-w="' + w + '" aria-label="' + esc(sp.name) + ' aus dem Plan nehmen">' + I.x + '</button></div>'; }
+        const ex = st.ex[id], g = groupOf(ex);
         return '<div class="exrow"><button class="item" data-act="planedit" data-id="' + id + '" data-ds="' + planDate(p, w) + '"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + esc(g.name) + ' · Ziel ' + target(ex) + '</span></span></button>' +
           '<button class="icon" data-act="planrm" data-id="' + id + '" data-p="' + p + '" data-w="' + w + '" aria-label="' + esc(ex.name) + ' aus dem Plan nehmen">' + I.x + '</button></div>'; }).join("") +
       '</section>';
   }
   if (ab) html += '<button class="btn ghost" data-act="copyab">Plan A nach Plan B kopieren</button>';
-  return html + '<p class="muted small">Der Plan gilt für jede ' + (ab ? (p ? 'B-' : 'A-') : '') + 'Woche. Ziele änderst du mit einem Tipp auf die Übung. Einen einzelnen Tag änderst du über die Woche.</p>';
+  return html + '<p class="muted small">Der Plan gilt für jede ' + (ab ? (p ? 'B-' : 'A-') : '') + 'Woche. Ziele änderst du mit einem Tipp auf die Übung, Splits unter „Splits bearbeiten“. Einen einzelnen Tag änderst du über die Woche.</p>';
 };
+
+/* Splits bearbeiten: Splits und eigene Sessions. Pro Muskelgruppe Übungen an- und abwählen (mehrere), eigene Übung dazu, Reihenfolge ziehen.
+   Der Trainingsplan verweist auf den Split, Änderungen gelten also sofort überall (Bens Wahl). Freies Training: angelegte Übungen löschen. */
+// Schmale Wochen-Kästchen: an festen Stellen trennen (Unter-körper, Frei-es Trai-ning)
+const boxName = n => esc(n).replace(/(.)(körper)/gi, "$1­$2").replace(/Training/g, "Trai­ning");
+const groupNames = gs => gs.map(g => (GROUPS.find(x => x.key === g) || {}).name).filter(Boolean).join(" · ");
+const dotc = c => '<span class="dot" style="background:' + c + '"></span>';
+VIEWS.splits = () => {
+  const row = (act, key, color, name, sub, tag) => '<button class="item" data-act="' + act + '"' + (key ? ' data-key="' + key + '"' : '') + '><span class="bar" style="background:' + color + '"></span><span class="col"><span class="name">' + esc(name) + (tag ? '<span class="tagx">' + tag + '</span>' : '') + '</span><span class="muted small">' + esc(sub) + '</span></span>' + I.next + '</button>';
+  return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<div class="list">' +
+    allSplits().map(sp => row("split", sp.key, sp.color, sp.name, (groupNames(sp.groups) || "Keine Muskelgruppe") + " · " + sp.ids.length + (sp.ids.length === 1 ? " Übung" : " Übungen"), sp.own ? "Eigene" : "")).join("") +
+    row("freelist", "", FREE.color, FREE.name, "Angelegte Übungen ansehen und löschen") + '</div>' +
+    '<button class="btn ghost" data-act="newsplit">' + I.plus + 'Eigene Session erstellen</button>';
+};
+VIEWS.split = () => {
+  const sp = splitOf(st, ui.key);
+  if (!sp) return head("Session fehlt") + '<p class="empty">Diese Session gibt es nicht mehr.</p>';
+  const d = st.splits[sp.key], box = (attr, on, text) => '<label class="choice"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '><span>' + text + '</span></label>';
+  let html = head(sp.name, "Übungen an- und abwählen, Reihenfolge ziehen");
+  if (sp.own) html += '<label class="field"><span>Name</span><input class="input" data-spname value="' + esc(sp.name) + '" autocomplete="off"></label>' +
+    '<fieldset class="field"><legend>Farbe</legend><div class="choices">' + OWN_COLORS.map(c => '<label class="choice"><input type="radio" name="spcolor" value="' + c + '" data-spcolor' + (sp.color === c ? ' checked' : '') + '><span aria-label="Farbe ' + c + '"><span class="dot" style="background:' + c + ';width:20px;height:20px;border-radius:5px"></span></span></label>').join("") + '</div></fieldset>';
+  html += '<section class="field" aria-label="Reihenfolge"><span class="label">Reihenfolge</span>' + (sp.ids.length
+    ? '<ol class="order">' + sp.ids.map((id, i) => { const ex = st.ex[id], g = groupOf(ex);
+        return '<li class="orow" data-id="' + id + '"><span class="onum num">' + (i + 1) + '</span><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' +
+          '<button class="grip" data-grip aria-label="' + esc(ex.name) + ' verschieben, Pfeiltasten hoch und runter">' + I.grip + '</button></li>'; }).join("") + '</ol>' +
+      '<p class="muted small">Am Griff rechts ziehen. „Fertig“ im Training geht die Liste von oben nach unten durch.</p>'
+    : '<p class="empty">Noch keine Übung ausgewählt.</p>') + '</section>';
+  html += d.groups.map(gk => { const g = GROUPS.find(x => x.key === gk); if (!g) return '';
+    return '<fieldset class="field"><legend>' + esc(g.name) + '</legend><div class="choices">' + byGroup(gk).map(id => box('data-pick="' + id + '"', d.ids.indexOf(id) >= 0, esc(st.ex[id].name))).join("") +
+      '<button class="tab" data-act="ownex" data-g="' + gk + '">' + I.plus + 'Eigene Übung</button></div></fieldset>'; }).join("");
+  // Muskelgruppen seltener geändert: unten, bei einer neuen leeren Session oben
+  const gsel = '<fieldset class="field"><legend>Muskelgruppen in dieser Session</legend><div class="choices">' + GROUPS.map(g => box('data-spg="' + g.key + '"', d.groups.indexOf(g.key) >= 0, dotc(g.color) + esc(g.name))).join("") + '</div></fieldset>';
+  if (!d.groups.length) html = html.replace('<section class="field" aria-label="Reihenfolge">', () => gsel + '<section class="field" aria-label="Reihenfolge">');
+  else html += '<div class="sep"></div>' + gsel;
+  if (sp.own) html += '<button class="btn ghost" data-act="delsplit">Session löschen</button>';
+  return html;
+};
+VIEWS.free = () => {
+  const row = id => { const ex = st.ex[id], g = groupOf(ex);
+    return '<div class="exrow"><div class="item"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + target(ex) + '</span></span></div><button class="icon" data-act="delex" data-id="' + id + '" aria-label="' + esc(ex.name) + ' löschen">' + I.x + '</button></div>'; };
+  const sec = (name, ids) => ids.length ? '<section class="list" aria-label="' + esc(name) + '"><span class="label">' + esc(name) + '</span>' + ids.map(row).join("") + '</section>' : '';
+  const live = Object.keys(st.ex).filter(id => okEx(st, id));
+  return head("Freies Training", "Angelegte Übungen") + '<p class="muted small">Löschen nimmt eine Übung aus allen Plänen, Splits und Vorschlägen. Der Fortschritt behält ihre alten Einträge.</p>' +
+    GROUPS.map(g => sec(g.name, byGroup(g.key))).join("") +
+    sec("Kardio", live.filter(id => st.ex[id].kind === "kardio")) +
+    sec("Alte Einteilung nach Split", live.filter(id => SPLITS.some(s => s.key === st.ex[id].group)));
+};
+// Muskelgruppe an: ihre Standard-Übungen kommen dazu. Aus: ihre Übungen gehen, außer sie gehören noch zu einer anderen gewählten Gruppe.
+function toggleGroup(d, gk, on) {
+  if (on) {
+    if (d.groups.indexOf(gk) < 0) d.groups.push(gk);
+    const names = {}; Object.keys(st.ex).forEach(id => { if (okEx(st, id) && st.ex[id].kind === "kraft") names[st.ex[id].name.toLowerCase()] = names[st.ex[id].name.toLowerCase()] || id; });
+    defaultPicks(names, [gk]).forEach(id => { if (d.ids.indexOf(id) < 0) d.ids.push(id); });
+  } else {
+    d.groups = d.groups.filter(g => g !== gk);
+    const still = [].concat.apply([], d.groups.map(byGroup));
+    d.ids = d.ids.filter(id => still.indexOf(id) >= 0 || byGroup(gk).indexOf(id) < 0);
+  }
+}
+
+/* Reihenfolge ziehen: am Griff, mit Zeiger-Ereignissen (HTML-Ziehen geht auf dem Handy nicht). Die Zeile tauscht mit dem Nachbarn, sobald der Finger dessen Mitte überschreitet.
+   Nahe am oberen oder unteren Rand scrollt die Seite mit. */
+let drag = null;
+function dragTo(y) {
+  const row = drag.row, list = row.parentNode;
+  let sib = row.previousElementSibling;
+  while (sib && y < sib.getBoundingClientRect().top + sib.offsetHeight / 2) { list.insertBefore(row, sib); sib = row.previousElementSibling; }
+  sib = row.nextElementSibling;
+  while (sib && y > sib.getBoundingClientRect().top + sib.offsetHeight / 2) { list.insertBefore(sib, row); sib = row.nextElementSibling; }
+}
+function saveOrder(ids) {
+  const d = st.splits[ui.key];
+  if (d) { d.ids = ids.concat(d.ids.filter(id => ids.indexOf(id) < 0)); save(); }   // gelöschte Übungen behalten ihren Platz hinten
+}
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest && e.target.closest("[data-grip]");
+  if (!g) return;
+  e.preventDefault();
+  const row = g.closest(".orow");
+  drag = { row: row, pane: row.closest(".pane"), y: e.clientY, id: e.pointerId, speed: 0 };
+  row.classList.add("lift");
+  try { g.setPointerCapture(e.pointerId); } catch (err) { }
+  drag.t = performance.now();
+  drag.timer = setInterval(() => {   // nach Zeit statt pro Takt: bleibt gleich schnell, auch wenn das Handy Takte auslässt
+    const now = performance.now(), dt = Math.min(200, now - drag.t); drag.t = now;
+    if (drag.speed) { drag.pane.scrollTop += drag.speed * dt / 16; dragTo(drag.y); }
+  }, 16);
+});
+document.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.y = e.clientY; dragTo(e.clientY);
+  const r = drag.pane.getBoundingClientRect(), edge = 72;
+  drag.speed = e.clientY < r.top + edge ? -Math.ceil((r.top + edge - e.clientY) / 5) : e.clientY > r.bottom - edge ? Math.ceil((e.clientY - r.bottom + edge) / 5) : 0;
+});
+function endDrag() {
+  if (!drag) return;
+  clearInterval(drag.timer);
+  const ids = Array.prototype.map.call(drag.row.parentNode.children, li => li.dataset.id);
+  drag = null; saveOrder(ids); render();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+// Ohne Finger: Griff fokussieren, Pfeil hoch oder runter verschiebt
+document.addEventListener("keydown", e => {
+  const g = e.target.closest && e.target.closest("[data-grip]");
+  if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault();
+  const ids = Array.prototype.map.call(g.closest(".order").children, li => li.dataset.id), id = g.closest(".orow").dataset.id, i = ids.indexOf(id), j = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (j < 0 || j >= ids.length) return;
+  ids.splice(i, 1); ids.splice(j, 0, id); saveOrder(ids); render();
+  const n = document.querySelector('.orow[data-id="' + id + '"] [data-grip]'); if (n) n.focus();
+});
 
 VIEWS.settings = () => {
   const t = today(), a = planWeek(st, t) === 0;
@@ -942,9 +1202,12 @@ function toast(msg, undo) {
 }
 function snapshot() { const s = JSON.stringify(st); return () => { st = JSON.parse(s); save(); render(); }; }
 
-const newForm = () => ({ name: "", kind: "kraft", group: "", kg: "", reps: "10", sets: "3", track: "dauer", min: "30", kcal: "200", scope: "plan" });
+const newForm = () => ({ name: "", kind: "kraft", pick: "", group: "", kg: "", reps: "10", sets: "3", track: "dauer", min: "30", kcal: "200", scope: "plan" });
+// id: Übungs-id oder Split-Verweis "s:push". Steht er schon im Tag, passiert nichts.
 function addToDay(ds, id, scope) {
-  if (scope === "day") st.days[ds] = dayList(st, ds).concat(id);
+  if (st.ex[id]) st.ex[id].used = Date.now();   // für „Zuletzt benutzt“
+  if (dayRaw(st, ds).indexOf(id) >= 0) return;
+  if (scope === "day") st.days[ds] = dayRaw(st, ds).concat(id);
   else {
     st.plan[planWeek(st, ds)][weekday(ds)].push(id);
     if (st.days[ds]) st.days[ds].push(id);
@@ -967,28 +1230,81 @@ const ACT = {
     if (el.closest("#p-week")) openMid(next, { view: "day", ds: ds }); else go(next);
   },
   edit: d => { const id = d.id || ui.id, ex = st.ex[id]; go({ view: "form", ds: d.ds || ui.ds, id: id, fixed: !!d.fixed, f: { name: ex.name, kind: ex.kind, group: ex.group || "", kg: num(ex.kg || 0), reps: String(ex.reps || ""), sets: String(ex.sets || ""), track: ex.track || "dauer", min: String(ex.min || 0), kcal: String(ex.kcal || 0) } }); },
-  addexisting: d => { const undo = snapshot(); addToDay(ui.ds, d.id, ui.f.scope); save(); back(); toast(st.ex[d.id].name + " hinzugefügt", undo); },
+  sess: d => { ui.sess = d.key; render(); },
+  swap: d => { ui = { view: "ex", ds: ui.ds, id: d.id }; render(); $("#p-mid").scrollTop = 0; },
+  weekopen: () => { weekOpen = !weekOpen; kv.set("trainingsplaner.wochensessions", weekOpen); render(); },
+  more: () => { ui.more = !ui.more; render(); },
+  splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
+  split: d => go({ view: "split", key: d.key }),
+  freelist: () => go({ view: "free" }),
+  newsplit: () => {
+    const n = Object.keys(st.splits).filter(k => st.splits[k].own).length;
+    const key = "e" + uid();
+    st.splits[key] = { name: "Eigene Session " + (n + 1), color: OWN_COLORS[n % OWN_COLORS.length], groups: [], ids: [], own: true };
+    save(); go({ view: "split", key: key });
+  },
+  delsplit: () => {
+    const undo = snapshot(), key = ui.key, name = splitOf(st, key).name, ref = x => x !== "s:" + key;
+    delete st.splits[key];
+    st.plan.forEach(w => w.forEach((day, i) => { w[i] = day.filter(ref); }));
+    Object.keys(st.days).forEach(ds => { st.days[ds] = st.days[ds].filter(ref); });
+    save(); back(); toast(name + " gelöscht", undo);
+  },
+  ownex: d => {
+    sheet('<h2 class="cond h2">Eigene Übung</h2><p class="muted">' + esc((GROUPS.find(g => g.key === d.g) || {}).name) + '</p><label class="field"><span>Name der Übung</span><input class="input" id="ownname" autocomplete="off"></label>' +
+      '<button class="btn" data-act="saveown" data-g="' + d.g + '">Hinzufügen</button><button class="btn ghost" data-act="close">Abbrechen</button>');
+    $("#ownname").focus();
+  },
+  saveown: d => {
+    const name = $("#ownname").value.trim(), sp = st.splits[ui.key];
+    if (!name) { $("#ownname").focus(); return toast("Bitte gib der Übung einen Namen."); }
+    let id = Object.keys(st.ex).find(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kraft" && st.ex[x].name.toLowerCase() === name.toLowerCase());
+    if (!id) { id = uid(); st.ex[id] = { name: name, kind: "kraft", group: d.g, kg: 0, reps: 10, sets: 3 }; }
+    if (st.cat[d.g].indexOf(id) < 0) st.cat[d.g].push(id);
+    if (sp && sp.ids.indexOf(id) < 0) sp.ids.push(id);
+    save(); closeSheet(); render(); toast(name + " hinzugefügt");
+  },
+  delex: d => { const undo = snapshot(), ex = st.ex[d.id]; ex.gone = true; save(); render(); toast(ex.name + " gelöscht", undo); },
+  kpreset: d => {
+    const undo = snapshot();
+    let id = Object.keys(st.ex).find(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === d.name);   // nie das Beispiel: „Beispiele entfernen“ löscht es samt Einträgen
+    if (!id) { id = uid(); st.ex[id] = { name: d.name, kind: "kardio", track: "dauer", min: 30, kcal: 0 }; }
+    addToDay(ui.ds, id, ui.fixed ? "plan" : ui.f.scope); save(); back(); toast(d.name + " hinzugefügt", undo);
+  },
+  addexisting: d => { const undo = snapshot(); addToDay(ui.ds, d.id, ui.fixed ? "plan" : ui.f.scope); save(); back(); toast(st.ex[d.id].name + " hinzugefügt", undo); },
   saveform: () => {
     const f = ui.f, name = f.name.trim();
     const fail = m => { ui.msg = m; render(); toast(m); };   // Meldung auch unten einblenden, die Zeile über dem Knopf übersieht man leicht
-    if (!name) return fail("Bitte gib der Übung einen Namen.");
     const edit = ui.id, ex = edit ? st.ex[edit] : { kind: f.kind };
+    if (!edit && f.kind === "kraft" && f.pick !== "frei") {
+      const sp = f.pick && splitOf(st, f.pick);
+      if (!sp) return fail("Bitte wähle einen Split oder Freies Training.");
+      addToDay(ui.ds, "s:" + sp.key, ui.fixed ? "plan" : f.scope);
+      save(); back(); toast(sp.name + " geplant"); return;
+    }
+    if (!name) return fail("Bitte gib der Übung einen Namen.");
     let fields;
     if (ex.kind === "kraft") {
-      if (!f.group) return fail("Bitte wähle eine Muskelgruppe oder einen Split.");
+      if (!f.group) return fail("Bitte wähle eine Muskelgruppe.");
       const reps = Math.round(toNum(f.reps)), sets = Math.round(toNum(f.sets));
       if (reps < 1 || sets < 1) return fail("Reps und Sätze müssen mindestens 1 sein.");
       fields = { name: name, group: f.group, kg: toNum(f.kg), reps: reps, sets: sets };
     } else fields = { name: name, track: f.track, min: Math.round(toNum(f.min)), kcal: Math.round(toNum(f.kcal)) };
     Object.assign(ex, fields);
-    if (!edit) { const id = uid(); st.ex[id] = ex; addToDay(ui.ds, id, f.scope); }
+    if (!edit) {
+      const id = uid(); st.ex[id] = ex; addToDay(ui.ds, id, ui.fixed ? "plan" : f.scope);
+      if (ex.kind === "kraft" && st.cat[ex.group] && st.cat[ex.group].indexOf(id) < 0) st.cat[ex.group].push(id);   // auch unter Splits bearbeiten wählbar
+    }
     save(); back(); toast(edit ? "Gespeichert" : name + " angelegt");
   },
+  // Eine freie Übung oder eine ganze Session aus dem Tag nehmen (ein Split als Verweis, Freies Training und Kardio als ihre Übungen)
   remove: d => {
-    const ex = st.ex[d.id], ds = ui.ds, pl = planLabel(ds);
-    sheet('<h2 class="cond h2">' + esc(ex.name) + ' entfernen?</h2><p class="muted">Deine Einträge bleiben im Fortschritt erhalten.</p>' +
-      '<button class="btn danger" data-act="rm" data-id="' + d.id + '" data-scope="day">Nur am ' + fmt(ds) + '</button>' +
-      '<button class="btn danger" data-act="rm" data-id="' + d.id + '" data-scope="plan">Jeden ' + WDL[weekday(ds)] + (pl ? ' (' + pl + ')' : '') + '</button>' +
+    const ds = ui.ds, pl = planLabel(ds), ses = d.key ? daySessions(st, ds).find(x => x.key === d.key) : null;
+    if (d.key && !ses) return;
+    ui.rmItems = ses ? (ses.key.indexOf("s:") === 0 ? [ses.key] : ses.ids) : [d.id];
+    sheet('<h2 class="cond h2">' + esc(ses ? ses.name : st.ex[d.id].name) + ' entfernen?</h2><p class="muted">Deine Einträge bleiben im Fortschritt erhalten.</p>' +
+      '<button class="btn danger" data-act="rm" data-scope="day">Nur am ' + fmt(ds) + '</button>' +
+      '<button class="btn danger" data-act="rm" data-scope="plan">Jeden ' + WDL[weekday(ds)] + (pl ? ' (' + pl + ')' : '') + '</button>' +
       '<button class="btn ghost" data-act="close">Abbrechen</button>');
   },
   close: () => closeSheet(),
@@ -1015,7 +1331,7 @@ const ACT = {
   planadd: d => go({ view: "form", ds: d.ds, fixed: true, f: newForm() }),
   planedit: d => ACT.edit({ id: d.id, ds: d.ds, fixed: true }),
   planrm: d => {
-    const undo = snapshot(), arr = st.plan[Number(d.p)][Number(d.w)], i = arr.indexOf(d.id), name = st.ex[d.id].name;
+    const undo = snapshot(), arr = st.plan[Number(d.p)][Number(d.w)], i = arr.indexOf(d.id), name = d.id.indexOf("s:") === 0 ? splitOf(st, d.id.slice(2)).name : st.ex[d.id].name;
     if (i >= 0) arr.splice(i, 1);
     save(); render(); toast(name + " aus dem Plan genommen", undo);
   },
@@ -1024,7 +1340,7 @@ const ACT = {
     if (!e) return;
     const undo = snapshot(), name = st.ex[id].name;
     e.done = true; save();
-    const list = dayList(st, ds), log = st.log[ds], i = list.indexOf(id), nx = list.slice(i + 1).concat(list.slice(0, i)).find(x => !entryDone(st.ex[x], log[x]));
+    const nx = nextOpen(ds, id);
     ui = nx ? { view: "ex", ds: ds, id: nx } : (stack.pop() || { view: "day", ds: ds });
     render(); $("#p-mid").scrollTop = 0; toast(name + " fertig", undo);
   },
@@ -1061,13 +1377,14 @@ const ACT = {
     installPrompt.userChoice.catch(() => { }).then(() => { installPrompt = null; render(); });
   },
   rm: d => {
-    const undo = snapshot(), ds = ui.ds;
-    if (d.scope === "day") st.days[ds] = dayList(st, ds).filter(x => x !== d.id);
+    const undo = snapshot(), ds = ui.ds, items = ui.rmItems || [], keep = x => items.indexOf(x) < 0;
+    if (d.scope === "day") st.days[ds] = dayRaw(st, ds).filter(keep);
     else {
-      const arr = st.plan[planWeek(st, ds)][weekday(ds)], i = arr.indexOf(d.id);
-      if (i >= 0) arr.splice(i, 1);
-      if (st.days[ds]) st.days[ds] = st.days[ds].filter(x => x !== d.id);
+      const w = st.plan[planWeek(st, ds)];
+      w[weekday(ds)] = w[weekday(ds)].filter(keep);
+      if (st.days[ds]) st.days[ds] = st.days[ds].filter(keep);
     }
+    ui.sess = null;
     save(); closeSheet(); render(); toast("Entfernt", undo);
   },
   step: d => { const f = d.field; ui[f] = num(Math.max(0, toNum(ui[f]) + Number(d.d))); ui.msg = ""; render(); },
@@ -1103,11 +1420,14 @@ const ACT = {
     sheet('<h2 class="cond h2">Sicherung einspielen?</h2><p class="muted">Alle Daten in dieser App werden durch die Sicherung ersetzt.</p><button class="btn danger" data-act="doimport">Ersetzen</button><button class="btn ghost" data-act="close">Abbrechen</button>');
     ui.pending = data;
   },
-  doimport: () => { const undo = snapshot(); st = ui.pending; ui.pending = null; ui.backup = ""; ui.msg = "Sicherung eingespielt."; save(); closeSheet(); render(); toast("Sicherung eingespielt", undo); }
+  doimport: () => { const undo = snapshot(); st = upgrade(ui.pending); ui.pending = null; ui.backup = ""; ui.msg = "Sicherung eingespielt."; save(); closeSheet(); render(); toast("Sicherung eingespielt", undo); }
 };
 
+let downLeft = 0;
+document.addEventListener("pointerdown", () => { downLeft = deck.scrollLeft; }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
+  if (b && e.detail && b.classList.contains("tile") && Math.abs(deck.scrollLeft - downLeft) > 8) return;   // Kachel nach dem Wischen getroffen: kein Tipp (Trainingsplan verschwand sonst beim Zurückwischen)
   if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset, b);
 });
 document.addEventListener("input", e => {
@@ -1115,6 +1435,7 @@ document.addEventListener("input", e => {
   if (el.dataset.field) ui[el.dataset.field] = el.value;
   if (el.dataset.f) ui.f[el.dataset.f] = el.value;
   if (el.id === "backup") ui.backup = el.value;
+  if (el.dataset.spname != null && st.splits[ui.key]) { st.splits[ui.key].name = el.value.trim() || "Eigene Session"; save(); }
 });
 document.addEventListener("change", e => {
   const el = e.target;
@@ -1124,12 +1445,17 @@ document.addEventListener("change", e => {
     writeReminders();
     return;
   }
+  const sp = st.splits[ui.key];
+  if (sp && el.dataset.spg) { toggleGroup(sp, el.dataset.spg, el.checked); save(); render(); return; }
+  if (sp && el.dataset.pick) { const id = el.dataset.pick; if (el.checked) { if (sp.ids.indexOf(id) < 0) sp.ids.push(id); } else sp.ids = sp.ids.filter(x => x !== id); save(); render(); return; }
+  if (sp && el.dataset.spcolor != null) { sp.color = el.value; save(); render(); return; }
   if (el.dataset.radio) { ui.f[el.dataset.radio] = el.value; ui.msg = ""; render(); const n = document.querySelector('[data-radio="' + el.dataset.radio + '"]:checked'); if (n) n.focus(); }
   if (el.dataset.setting === "rhythm") { st.rhythm = Number(el.value); save(); render(); }
   if (el.dataset.setting === "week") { const m = monday(today()); st.start = el.value === "A" ? m : addDays(m, -7); save(); render(); }
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && window.appBack()) e.preventDefault();
+  if (e.key === "Enter" && e.target.id === "ownname") { e.preventDefault(); const b = $('[data-act="saveown"]'); if (b) ACT.saveown(b.dataset); }
   if (e.key === "Enter" && e.target.dataset && e.target.dataset.field) { e.preventDefault(); ACT[ui.view === "ex" && st.ex[ui.id] && st.ex[ui.id].kind === "kardio" ? "savecardio" : "saveset"](); }
 });
 
@@ -1167,7 +1493,7 @@ if (!native && window.claude && window.claude.use) {
     try {
       const snap = await db.doc("zustand/haupt").get();
       const remote = snap.exists ? valid(JSON.parse(snap.data().json)) : null;
-      if (remote) { st = remote; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } ui = startMid(); render(); } else save();
+      if (remote) { st = upgrade(remote); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } ui = startMid(); render(); } else save();
     } catch (e) { }
   }).catch(() => { });
 }
