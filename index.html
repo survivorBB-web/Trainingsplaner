@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11";window.WEB_CODE=22;window.WEB_NOTES=["Session planen: Split wählen lädt alle seine Übungen in den Tag, Freies Training für einzelne Übungen, Kardio mit Laufband, Stairmaster, Fahrrad","Splits bearbeiten: Übungen pro Muskelgruppe an- und abwählen, eigene Übungen und Sessions, Reihenfolge ziehen","Woche: Pfeil unter den Tagen zeigt die Sessions als farbige Kästchen","Tag mit Session-Tabs, im Training listet „Danach“ alle Übungen der Session","Arme geteilt in Bizeps und Trizeps","Tageskacheln reagieren nicht mehr versehentlich beim Wischen (Trainingsplan verschwand)"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.1";window.WEB_CODE=23;window.WEB_NOTES=["Wochentage in den Farben der Splits: Push, Pull, Upper, Lower, mehrere Sessions geteilt","Oberkörper und Unterkörper heißen jetzt Upper und Lower"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -227,12 +227,12 @@ const GROUPS = [
   { key: "bizeps", name: "Bizeps", color: "#9FD9E2", muscles: "Bizeps, Unterarme" },
   { key: "trizeps", name: "Trizeps", color: "#B6BE8C", muscles: "Trizeps" }
 ];
-// Splits: Sessions aus mehreren Muskelgruppen (Bens Zuordnung 2026-11-28). Ältere Übungen können noch einen Split als Gruppe haben (ex.group = key).
+// Splits: Sessions aus mehreren Muskelgruppen (Bens Zuordnung 2026-11-28). Kräftige Farben für die Wochentage (Ben, 2026-11-28), mit dem Farb-Prüfskript gegen Orange und Blau ausgesucht. Ältere Übungen können noch einen Split als Gruppe haben (ex.group = key).
 const SPLITS = [
-  { key: "push", name: "Push", color: "#F59A9A", muscles: "Brust, vordere und seitliche Schulter, Trizeps", groups: ["brust", "schulter", "trizeps"] },
-  { key: "pull", name: "Pull", color: "#B8DB8E", muscles: "Latissimus, Trapez, Rautenmuskeln, hintere Schulter, Bizeps, Unterarme", groups: ["or", "nacken", "bizeps"] },
-  { key: "oben", name: "Oberkörper", color: "#E7A6E0", muscles: "Brust, Latissimus, Trapez, Schultern, Bizeps, Trizeps", groups: ["brust", "or", "schulter", "nacken", "bizeps", "trizeps"] },
-  { key: "unten", name: "Unterkörper", color: "#E8C26E", muscles: "Quadrizeps, Beinbeuger, Gesäß, Waden, Rückenstrecker, Bauch", groups: ["beine", "po", "ur", "bauch"] },
+  { key: "push", name: "Push", color: "#D35D31", muscles: "Brust, vordere und seitliche Schulter, Trizeps", groups: ["brust", "schulter", "trizeps"] },
+  { key: "pull", name: "Pull", color: "#239D6A", muscles: "Latissimus, Trapez, Rautenmuskeln, hintere Schulter, Bizeps, Unterarme", groups: ["or", "nacken", "bizeps"] },
+  { key: "oben", name: "Upper", color: "#FA7BA7", muscles: "Brust, Latissimus, Trapez, Schultern, Bizeps, Trizeps", groups: ["brust", "or", "schulter", "nacken", "bizeps", "trizeps"] },
+  { key: "unten", name: "Lower", color: "#2FD8D0", muscles: "Quadrizeps, Beinbeuger, Gesäß, Waden, Rückenstrecker, Bauch", groups: ["beine", "po", "ur", "bauch"] },
   { key: "ganz", name: "Ganzkörper", color: "#D9D2CA", muscles: "Beine, Gesäß, Rücken, Brust, Schultern, Nacken, Arme, Bauch", groups: ["beine", "po", "ur", "or", "bauch", "brust", "schulter", "nacken", "bizeps", "trizeps"] }
 ];
 const CATS = GROUPS.concat(SPLITS);
@@ -377,7 +377,14 @@ const num = v => String(Math.round((Number(v) || 0) * 100) / 100).replace(".", "
 const toNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : 0; };
 const fmt = ds => { const d = parse(ds); return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "."; };
 const AB = st2 => st2.rhythm === 2;
-const tileBg = k => k === "mix" ? "linear-gradient(135deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k];
+// Tag in den Farben seiner Sessions (Split-Farbe, Freies Training orange, Kardio blau), mehrere Sessions in gleichen Teilen nebeneinander
+const sessColor = x => x.key === "frei" ? COLORS.kraft : x.key === "kardio" ? COLORS.kardio : x.color;
+function dayBg(ds, k, deg) {
+  if (k === "rest" || k === "missed") return COLORS[k];
+  const c = daySessions(st, ds).map(sessColor).filter((x, i, a) => a.indexOf(x) === i);
+  if (c.length < 2) return c[0] || COLORS.kraft;
+  return "linear-gradient(" + deg + "deg," + c.map((x, i) => x + " " + Math.round(i * 100 / c.length) + "% " + Math.round((i + 1) * 100 / c.length) + "%").join(",") + ")";
+}
 const tileInk = k => k === "rest" ? "var(--t-rest-ink)" : k === "missed" ? "var(--t-missed-ink)" : "var(--t-ink)";
 const I = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -597,9 +604,9 @@ VIEWS.week = () => {
   const range = dm.getDate() + "." + (dm.getMonth() !== ds2.getMonth() ? " " + MONS[dm.getMonth()] : "") + "–" + ds2.getDate() + ". " + MONS[ds2.getMonth()] + (AB(st) ? " · " + planLabel(mon) + " von 2" : "");
   let tiles = "", boxes = "";
   for (let i = 0; i < 7; i++) {
-    if (weekOpen) boxes += "<div>" + daySessions(st, addDays(mon, i)).map(x => "<span class=\"sbox\" style=\"background:" + x.color + "\">" + boxName(x.name) + "</span>").join("") + "</div>";
+    if (weekOpen) boxes += "<div>" + daySessions(st, addDays(mon, i)).map(x => "<span class=\"sbox\" style=\"background:" + sessColor(x) + "\">" + boxName(x.name) + "</span>").join("") + "</div>";
     const ds = addDays(mon, i), k = dayKind(st, ds, t);
-    tiles += '<button class="tile' + (ds === t ? ' today' : '') + (ds === open ? ' sel' : '') + '"' + (ds === open ? ' aria-current="date"' : '') + ' style="background:' + tileBg(k) + ';color:' + tileInk(k) + '" data-act="day" data-ds="' + ds + '" aria-label="' + WDL[i] + ' ' + fmt(ds) + ', ' + KIND[k] + (ds === t ? ', heute' : '') + '"><span class="cond">' + WD[i] + '</span><span class="num">' + parse(ds).getDate() + '</span></button>';
+    tiles += '<button class="tile' + (ds === t ? ' today' : '') + (ds === open ? ' sel' : '') + '"' + (ds === open ? ' aria-current="date"' : '') + ' style="background:' + dayBg(ds, k, 135) + ';color:' + tileInk(k) + '" data-act="day" data-ds="' + ds + '" aria-label="' + WDL[i] + ' ' + fmt(ds) + ', ' + (k === "rest" || k === "missed" ? KIND[k] : summary(ds)) + (ds === t ? ', heute' : '') + '"><span class="cond">' + WD[i] + '</span><span class="num">' + parse(ds).getDate() + '</span></button>';
   }
   let html = '<header class="top"><div><h1 class="cond big">Woche <span class="acc">' + isoWeek(mon) + '</span></h1></div><div class="row">' +
     '<button class="icon" data-act="progress" aria-label="Fortschritt">' + I.chart + '</button>' +
@@ -615,7 +622,9 @@ VIEWS.week = () => {
   html += '<button class="btn ghost" data-act="planview">' + I.plus + 'Trainingsplan bearbeiten</button>' +
     '<button class="btn ghost" data-act="splits">' + I.list + 'Splits bearbeiten</button>';
   if (Object.keys(st.ex).some(id => st.ex[id].sample)) html += '<button class="btn ghost" data-act="nosamples">Beispiele entfernen</button>';
-  html += '<div class="legend">' + [["Kraft", COLORS.kraft], ["Kardio", COLORS.kardio], ["Ruhetag", COLORS.rest], ["Verpasst", COLORS.missed]].map(l => '<span><span class="sw" style="background:' + l[1] + '"></span>' + l[0] + '</span>').join("") + '</div>';
+  const seen = {};
+  for (let i = 0; i < 7; i++) daySessions(st, addDays(mon, i)).forEach(x => { seen[x.key] = seen[x.key] || [x.name, sessColor(x)]; });
+  html += '<div class="legend">' + Object.keys(seen).map(k2 => seen[k2]).concat([["Ruhetag", COLORS.rest], ["Verpasst", COLORS.missed]]).map(l => '<span><span class="sw" style="background:' + l[1] + '"></span>' + l[0] + '</span>').join("") + '</div>';
   return html;
 };
 
@@ -642,7 +651,7 @@ function upcoming(t) {
     const ds = addDays(t, i), list = dayList(st, ds);
     if (!list.length) continue;
     const k = dayKind(st, ds, t), pl = planLabel(ds);
-    rows.push('<button class="item" data-act="day" data-ds="' + ds + '"><span class="bar" style="background:' + (k === "mix" ? "linear-gradient(180deg," + COLORS.kraft + " 50%," + COLORS.kardio + " 50%)" : COLORS[k]) + '"></span><span class="col"><span class="name">' + esc(summary(ds)) + '</span><span class="muted small">' + WDL[weekday(ds)] + ' ' + fmt(ds) + ' · ' + KIND[k] + (pl ? ' · ' + pl : '') + '</span></span></button>');
+    rows.push('<button class="item" data-act="day" data-ds="' + ds + '"><span class="bar" style="background:' + dayBg(ds, k, 180) + '"></span><span class="col"><span class="name">' + esc(summary(ds)) + '</span><span class="muted small">' + WDL[weekday(ds)] + ' ' + fmt(ds) + ' · ' + KIND[k] + (pl ? ' · ' + pl : '') + '</span></span></button>');
   }
   return rows.length ? '<section class="list" aria-label="Als Nächstes"><span class="label">Als Nächstes</span>' + rows.join("") + '</section>' : '';
 }
