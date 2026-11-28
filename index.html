@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.8";window.WEB_CODE=30;window.WEB_NOTES=["Eigene Session: 24 Farben zur Auswahl und „Eigene“ für jede beliebige Farbe","Auf dunklen Farben wird die Schrift hell"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.11.9";window.WEB_CODE=31;window.WEB_NOTES=["Splits bearbeiten: eigener Eintrag „Kardio“ zum Anlegen, Ändern und Löschen von Kardio-Übungen","Angelegte Übungen antippen ändert Name und Ziel"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -776,9 +776,9 @@ VIEWS.form = () => {
     h += '<fieldset class="field"><legend>Eintragen</legend><div class="choices">' + radio("track", "dauer", "Dauer") + radio("track", "kcal", "Kalorien") + radio("track", "beides", "Beides") + '</div></fieldset>';
     return h + '<div class="duo">' + (f.track !== "kcal" ? numField("min", "Ziel Dauer (min)") : '') + (f.track !== "dauer" ? numField("kcal", "Ziel Kalorien") : '') + '</div>';
   };
-  const sub = ui.fixed ? "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "") : dayTitle(ds);
+  const sub = ui.libsub ? "Angelegte Übung" : ui.fixed ? "Jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "") : dayTitle(ds);
   // Übung nur anlegen (Splits bearbeiten, Freies Training): ohne Tag, steht danach in allen Listen
-  if (ui.lib) return head("Übung hinzufügen", "Für Freies Training und Splits") + '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>' +
+  if (ui.lib) return head("Übung hinzufügen", f.kind === "kardio" ? "Für Kardio" : "Für Freies Training und Splits") + '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>' +
     exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
   if (edit) return head("Übung ändern", sub) + exFields() + msg +
     '<button class="btn big" data-act="saveform">Speichern</button><p class="muted small">Das neue Ziel gilt für diese Übung im ganzen Plan.</p>';
@@ -968,7 +968,7 @@ VIEWS.splits = () => {
   const row = (act, key, color, name, sub, tag) => '<button class="item" data-act="' + act + '"' + (key ? ' data-key="' + key + '"' : '') + '><span class="bar" style="background:' + color + '"></span><span class="col"><span class="name">' + esc(name) + (tag ? '<span class="tagx">' + tag + '</span>' : '') + '</span><span class="muted small">' + esc(sub) + '</span></span>' + I.next + '</button>';
   return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<div class="list">' +
     allSplits().map(sp => row("split", sp.key, sp.color, sp.name, (groupNames(sp.groups) || "Keine Muskelgruppe") + " · " + sp.ids.length + (sp.ids.length === 1 ? " Übung" : " Übungen"), sp.own ? "Eigene" : "")).join("") +
-    row("freelist", "", FREE.color, FREE.name, "Angelegte Übungen ansehen und löschen") + '</div>' +
+    row("freelist", "", FREE.color, FREE.name, "Kraftübungen anlegen, ändern, löschen") + row("kardiolist", "", KARDIO.color, KARDIO.name, "Kardio-Übungen anlegen, ändern, löschen") + '</div>' +
     '<button class="btn ghost" data-act="newsplit">' + I.plus + 'Eigene Session erstellen</button>';
 };
 VIEWS.split = () => {
@@ -996,15 +996,25 @@ VIEWS.split = () => {
   if (sp.own) html += '<button class="btn ghost" data-act="delsplit">Session löschen</button>';
   return html;
 };
+// Angelegte Übungen: antippen ändert Name und Ziel, das Kreuz löscht (Einträge bleiben). Freies Training zeigt Kraft, Kardio hat einen eigenen Eintrag (Ben, 2026-11-28).
+function libRows(ids) {
+  return ids.map(id => { const ex = st.ex[id], g = groupOf(ex);
+    return '<div class="exrow"><button class="item" data-act="libedit" data-id="' + id + '"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">Ziel ' + target(ex) + '</span></span></button><button class="icon" data-act="delex" data-id="' + id + '" aria-label="' + esc(ex.name) + ' löschen">' + I.x + '</button></div>'; }).join("");
+}
+const libSec = (name, ids) => ids.length ? '<section class="list" aria-label="' + esc(name) + '"><span class="label">' + esc(name) + '</span>' + libRows(ids) + '</section>' : '';
+const libNote = '<p class="muted small">Antippen ändert Name und Ziel. Löschen nimmt eine Übung aus allen Plänen, Splits und Vorschlägen, der Fortschritt behält ihre alten Einträge.</p>';
 VIEWS.free = () => {
-  const row = id => { const ex = st.ex[id], g = groupOf(ex);
-    return '<div class="exrow"><div class="item"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + target(ex) + '</span></span></div><button class="icon" data-act="delex" data-id="' + id + '" aria-label="' + esc(ex.name) + ' löschen">' + I.x + '</button></div>'; };
-  const sec = (name, ids) => ids.length ? '<section class="list" aria-label="' + esc(name) + '"><span class="label">' + esc(name) + '</span>' + ids.map(row).join("") + '</section>' : '';
   const live = Object.keys(st.ex).filter(id => okEx(st, id));
-  return head("Freies Training", "Angelegte Übungen") + '<button class="btn" data-act="libadd">' + I.plus + 'Übung hinzufügen</button><p class="muted small">Löschen nimmt eine Übung aus allen Plänen, Splits und Vorschlägen. Der Fortschritt behält ihre alten Einträge.</p>' +
-    GROUPS.map(g => sec(g.name, byGroup(g.key))).join("") +
-    sec("Kardio", live.filter(id => st.ex[id].kind === "kardio")) +
-    sec("Alte Einteilung nach Split", live.filter(id => SPLITS.some(s => s.key === st.ex[id].group)));
+  return head("Freies Training", "Angelegte Übungen") + '<button class="btn" data-act="libadd" data-kind="kraft">' + I.plus + 'Übung hinzufügen</button>' + libNote +
+    GROUPS.map(g => libSec(g.name, byGroup(g.key))).join("") +
+    libSec("Alte Einteilung nach Split", live.filter(id => SPLITS.some(s => s.key === st.ex[id].group)));
+};
+VIEWS.kardiolist = () => {
+  const ids = Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kardio"), have = ids.map(id => st.ex[id].name);
+  const miss = KARDIO_PRESETS.filter(n => have.indexOf(n) < 0);
+  return head("Kardio", "Angelegte Kardio-Übungen") + '<button class="btn" data-act="libadd" data-kind="kardio">' + I.plus + 'Übung hinzufügen</button>' +
+    (miss.length ? '<fieldset class="field"><legend>Vorlagen, antippen zum Anlegen</legend><div class="choices">' + miss.map(n => '<button class="tab" data-act="kadd" data-name="' + esc(n) + '">' + dotc(KARDIO.color) + esc(n) + '</button>').join("") + '</div></fieldset>' : '') +
+    libNote + (ids.length ? '<div class="list">' + libRows(ids) + '</div>' : '<p class="empty">Noch keine Kardio-Übung angelegt.</p>');
 };
 // Muskelgruppe an: ihre Standard-Übungen kommen dazu. Aus: ihre Übungen gehen, außer sie gehören noch zu einer anderen gewählten Gruppe.
 function toggleGroup(d, gk, on) {
@@ -1262,7 +1272,7 @@ const ACT = {
     const ds = d.ds || ui.ds, next = { view: "form", ds: ds, f: newForm() };
     if (el.closest("#p-week")) openMid(next, { view: "day", ds: ds }); else go(next);
   },
-  edit: d => { const id = d.id || ui.id, ex = st.ex[id]; go({ view: "form", ds: d.ds || ui.ds, id: id, fixed: !!d.fixed, f: { name: ex.name, kind: ex.kind, group: ex.group || "", kg: num(ex.kg || 0), reps: String(ex.reps || ""), sets: String(ex.sets || ""), track: ex.track || "dauer", min: String(ex.min || 0), kcal: String(ex.kcal || 0) } }); },
+  edit: d => { const id = d.id || ui.id, ex = st.ex[id]; go({ view: "form", ds: d.ds || ui.ds, id: id, fixed: !!d.fixed, libsub: !!d.lib, f: { name: ex.name, kind: ex.kind, group: ex.group || "", kg: num(ex.kg || 0), reps: String(ex.reps || ""), sets: String(ex.sets || ""), track: ex.track || "dauer", min: String(ex.min || 0), kcal: String(ex.kcal || 0) } }); },
   sess: d => { ui.sess = d.key; render(); },
   swap: d => { ui = { view: "ex", ds: ui.ds, id: d.id }; render(); $("#p-mid").scrollTop = 0; },
   weekopen: () => { weekOpen = !weekOpen; kv.set("trainingsplaner.wochensessions", weekOpen); render(); },
@@ -1270,7 +1280,14 @@ const ACT = {
   splits: (d, el) => { if (el.closest("#p-week")) openMid({ view: "splits" }); else go({ view: "splits" }); },
   split: d => go({ view: "split", key: d.key }),
   freelist: () => go({ view: "free" }),
-  libadd: () => go({ view: "form", lib: true, ds: today(), f: newForm() }),
+  libadd: d => go({ view: "form", lib: true, ds: today(), f: Object.assign(newForm(), { kind: d.kind || "kraft" }) }),
+  kardiolist: () => go({ view: "kardiolist" }),
+  libedit: d => ACT.edit({ id: d.id, ds: today(), lib: 1 }),
+  kadd: d => {
+    if (Object.keys(st.ex).some(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === d.name)) return;
+    st.ex[uid()] = { name: d.name, kind: "kardio", track: "dauer", min: 30, kcal: 0, used: Date.now() };
+    save(); render(); toast(d.name + " angelegt");
+  },
   newsplit: () => {
     const n = Object.keys(st.splits).filter(k => st.splits[k].own).length;
     const key = "e" + uid();
