@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.13.1";window.WEB_CODE=39;window.WEB_NOTES=["Tag: auf dem gewählten orangen Tab wird ein oranger Farbpunkt (Freies Training, Push) grau, damit er zu sehen ist"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.13.2";window.WEB_CODE=40;window.WEB_NOTES=["Session nur für einen Tag geplant: Entfernen fragt nur noch „Löschen“ oder „Abbrechen“"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -1448,7 +1448,11 @@ const ACT = {
     const ds = ui.ds, pl = planLabel(ds), ses = d.key ? daySessions(st, ds).find(x => x.key === d.key) : null;
     if (d.key && !ses) return;
     ui.rmItems = ses ? (ses.key.indexOf("s:") === 0 ? [ses.key] : ses.ids) : [d.id];
-    sheet('<h2 class="cond h2">' + esc(ses ? ses.name : st.ex[d.id].name) + ' entfernen?</h2><p class="muted">Deine Einträge bleiben im Fortschritt erhalten.</p>' +
+    const name = esc(ses ? ses.name : st.ex[d.id].name), tmpl = st.plan[planWeek(st, ds)][weekday(ds)];
+    // Nur für diesen Tag geplant (steht nicht im Wochenplan): einfach bestätigen, löscht nur an diesem Tag (Ben, 2026-11-29)
+    if (st.days[ds] && ui.rmItems.every(x => tmpl.indexOf(x) < 0)) return sheet('<h2 class="cond h2">' + name + ' löschen?</h2><p class="muted">Nur am ' + fmt(ds) + ' geplant. Deine Einträge bleiben im Fortschritt erhalten.</p>' +
+      '<button class="btn danger" data-act="rm" data-scope="day">Löschen</button><button class="btn ghost" data-act="close">Abbrechen</button>');
+    sheet('<h2 class="cond h2">' + name + ' entfernen?</h2><p class="muted">Deine Einträge bleiben im Fortschritt erhalten.</p>' +
       '<button class="btn danger" data-act="rm" data-scope="day">Nur am ' + fmt(ds) + '</button>' +
       '<button class="btn danger" data-act="rm" data-scope="plan">Jeden ' + WDL[weekday(ds)] + (pl ? ' (' + pl + ')' : '') + '</button>' +
       '<button class="btn ghost" data-act="close">Abbrechen</button>');
