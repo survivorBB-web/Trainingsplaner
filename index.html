@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.12.3";window.WEB_CODE=37;window.WEB_NOTES=["„Alle Graphen“: ein großer Graph mit allen Linien (Muskelgruppen und Kardio in Prozent ihres Höchstwerts), unten die Legende","In allen Graphen hat der letzte Punkt etwas Abstand zum rechten Rand"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.13";window.WEB_CODE=38;window.WEB_NOTES=["Splits bearbeiten: neuer Knopf „Ziele bearbeiten“ mit allen Übungen aus dem Trainingsplan, nach Muskelgruppe","Zahlenräder rasten erst ein, wenn du loslässt","Angeschnittene Seiten am Rand reagieren nicht mehr auf Tippen","Zahnrad-Menü: Rhythmus und Sicherung als zwei eigene Knöpfe"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -590,6 +590,12 @@ function setupWheel(w) {
 // Die Zahl in der Mitte der Liste wird ausgeblendet, solange das Feld darüber sie zeigt. Sonst scheint sie auf dem iPhone durch (das Scrollfeld malt dort über dem Eingabefeld).
 function markWheel(w, i) { if (w._on) w._on.classList.remove("on"); w._on = w.firstChild.children[i] || null; if (w._on) w._on.classList.add("on"); }
 function wheelAt(list) { return Math.round(list.scrollTop / list.firstChild.offsetHeight); }
+// Solange der Finger auf dem Rad liegt, rastet nichts ein und die Zahl wird nicht groß (Ben, 2026-11-29). Erst nach dem Loslassen.
+let wheelHeld = null;
+document.addEventListener("touchstart", e => { const l = e.target.closest && e.target.closest(".wheel-list"); if (l) wheelHeld = l; }, { passive: true, capture: true });
+const wheelRelease = () => { const l = wheelHeld; wheelHeld = null; if (l && l.parentNode.classList.contains("moving")) l.dispatchEvent(new Event("scroll")); };
+document.addEventListener("touchend", wheelRelease, true);
+document.addEventListener("touchcancel", wheelRelease, true);
 document.addEventListener("scroll", e => {
   const list = e.target;
   if (!list.classList || !list.classList.contains("wheel-list")) return;
@@ -597,6 +603,7 @@ document.addEventListener("scroll", e => {
   if (Math.abs(list.scrollTop - w._target) < 1 && !w.classList.contains("moving")) return;   // eigener Sprung beim Einstellen, nicht vom Wischen
   w.classList.add("moving"); clearTimeout(w._t);
   w._t = setTimeout(() => {
+    if (wheelHeld === list) return;   // Finger liegt noch: warten, das Loslassen meldet sich selbst
     w.classList.remove("moving");
     markWheel(w, wheelAt(list));
     const inp = w.querySelector("input"), v = w._vals[wheelAt(list)];
@@ -658,7 +665,7 @@ VIEWS.week = () => {
   if (weekOff !== 0) html += '<button class="btn ghost" data-act="thisweek">Zur aktuellen Woche</button>';
   else html += todayCard(t) + upcoming(t);
   // Knopf leuchtet, solange sein Menü in der Mitte offen ist (auch Unterseiten), damit man es nach dem Wischen zur Woche sieht (Ben, 2026-11-29)
-  const trail = [ui].concat(stack).map(x => x.view), inPlan = trail.indexOf("plan") >= 0, inSplits = trail.some(v => ["splits", "split", "free", "kardiolist"].indexOf(v) >= 0);
+  const trail = [ui].concat(stack).map(x => x.view), inPlan = trail.indexOf("plan") >= 0, inSplits = trail.some(v => ["splits", "split", "free", "kardiolist", "goals"].indexOf(v) >= 0);
   const navBtn = (act, on, icon, text) => '<button class="btn ghost' + (on ? ' on" aria-current="page"' : '"') + ' data-act="' + act + '">' + icon + text + '</button>';
   html += navBtn("planview", inPlan, I.plus, "Trainingsplan bearbeiten") + navBtn("splits", inSplits, I.list, "Splits bearbeiten");
   if (Object.keys(st.ex).some(id => st.ex[id].sample)) html += '<button class="btn ghost" data-act="nosamples">Beispiele entfernen</button>';
@@ -1028,7 +1035,7 @@ const groupNames = gs => gs.map(g => (GROUPS.find(x => x.key === g) || {}).name)
 const dotc = c => '<span class="dot" style="background:' + c + '"></span>';
 VIEWS.splits = () => {
   const row = (act, key, color, name, sub, tag) => '<button class="item" data-act="' + act + '"' + (key ? ' data-key="' + key + '"' : '') + '><span class="bar" style="background:' + color + '"></span><span class="col"><span class="name">' + esc(name) + (tag ? '<span class="tagx">' + tag + '</span>' : '') + '</span><span class="muted small">' + esc(sub) + '</span></span>' + I.next + '</button>';
-  return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<div class="list">' +
+  return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<button class="btn ghost" data-act="goals">Ziele bearbeiten</button><div class="list">' +
     allSplits().map(sp => row("split", sp.key, sp.color, sp.name, (groupNames(sp.groups) || "Keine Muskelgruppe") + " · " + sp.ids.length + (sp.ids.length === 1 ? " Übung" : " Übungen"), sp.own ? "Eigene" : "")).join("") +
     row("freelist", "", FREE.color, FREE.name, "Kraftübungen anlegen, ändern, löschen") + row("kardiolist", "", KARDIO.color, KARDIO.name, "Kardio-Übungen anlegen, ändern, löschen") + '</div>' +
     '<button class="btn ghost" data-act="newsplit">' + I.plus + 'Eigene Session erstellen</button>';
@@ -1071,6 +1078,16 @@ VIEWS.free = () => {
   return head("Freies Training", "Angelegte Übungen") + '<button class="btn" data-act="libadd" data-kind="kraft">' + I.plus + 'Übung hinzufügen</button>' + libNote +
     GROUPS.map(g => libSec(g.name, byGroup(g.key))).join("") +
     libSec("Alte Einteilung nach Split", live.filter(id => SPLITS.some(s => s.key === st.ex[id].group)));
+};
+// Ziele bearbeiten: jede Übung, die gerade im Trainingsplan steht, einmal; nach Muskelgruppe mit kleinen Überschriften, antippen ändert das Ziel (Ben, 2026-11-29)
+VIEWS.goals = () => {
+  const ids = [];
+  st.plan.forEach(w => w.forEach(day => day.forEach(x => (x.indexOf("s:") === 0 ? (splitOf(st, x.slice(2)) || { ids: [] }).ids : [x]).forEach(id => { if (okEx(st, id) && ids.indexOf(id) < 0) ids.push(id); }))));
+  const heads = GROUPS.concat(SPLITS, [KARDIO]), byHead = h => ids.filter(id => groupOf(st.ex[id]).key === h.key);
+  return head("Ziele bearbeiten", "Alle Übungen im Trainingsplan") + (ids.length ? heads.map(h => { const gi = byHead(h);
+      return gi.length ? '<section class="list" aria-label="' + esc(h.name) + '"><span class="label">' + esc(h.name) + '</span>' + gi.map(id => { const ex = st.ex[id];
+        return '<button class="item" data-act="libedit" data-id="' + id + '"><span class="sw" style="background:' + groupOf(ex).color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">Ziel ' + target(ex) + '</span></span>' + I.next + '</button>'; }).join("") + '</section>' : ''; }).join("")
+    : '<p class="empty">Im Trainingsplan steht noch keine Übung.</p>');
 };
 VIEWS.kardiolist = () => {
   const ids = Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kardio"), have = ids.map(id => st.ex[id].name);
@@ -1148,16 +1165,17 @@ document.addEventListener("keydown", e => {
 VIEWS.settings = () => {
   const t = today(), a = planWeek(st, t) === 0;
   const opt = (name, value, text, on) => '<label class="choice"><input type="radio" name="' + name + '" value="' + value + '" data-setting="' + name + '"' + (on ? ' checked' : '') + '><span>' + text + '</span></label>';
-  let html = head("Plan und Sicherung");
+  // Rhythmus und Sicherung als eigene Seiten (Ben, 2026-11-29)
+  if (ui.part === "backup") return head("Sicherung") + '<p class="muted small">Damit holst du deine Daten auf ein neues Handy. Erstellen, den Text kopieren und gut aufheben. Zum Zurückholen den Text einfügen und einspielen.</p>' +
+    '<textarea class="input" id="backup" aria-label="Sicherung als Text" spellcheck="false">' + esc(ui.backup || '') + '</textarea>' +
+    '<div class="duo"><button class="btn ghost" data-act="export">Erstellen + kopieren</button><button class="btn ghost" data-act="import">Einspielen</button></div>' +
+    '<p class="msg" role="status">' + (ui.msg || '') + '</p>';
+  let html = head("Rhythmus");
   html += '<fieldset class="field"><legend>Plan wiederholt sich</legend><div class="choices">' + opt("rhythm", "1", "Jede Woche", st.rhythm !== 2) + opt("rhythm", "2", "Alle 2 Wochen (A und B)", st.rhythm === 2) + '</div></fieldset>';
   if (st.rhythm === 2) {
     html += '<fieldset class="field"><legend>Diese Woche ist</legend><div class="choices">' + opt("week", "A", "Plan A", a) + opt("week", "B", "Plan B", !a) + '</div></fieldset>' +
       '<button class="btn ghost" data-act="copyab">Plan A nach Plan B kopieren</button>';
   }
-  html += '<div class="sep"></div><fieldset class="field"><legend>Sicherung</legend><p class="muted small">Damit holst du deine Daten auf ein neues Handy. Erstellen, den Text kopieren und gut aufheben. Zum Zurückholen den Text einfügen und einspielen.</p>' +
-    '<textarea class="input" id="backup" aria-label="Sicherung als Text" spellcheck="false">' + esc(ui.backup || '') + '</textarea>' +
-    '<div class="duo"><button class="btn ghost" data-act="export">Erstellen + kopieren</button><button class="btn ghost" data-act="import">Einspielen</button></div>' +
-    '<p class="msg" role="status">' + (ui.msg || '') + '</p></fieldset>';
   return html + '<p class="muted small">Version ' + esc(window.WEB_VERSION || "1.0") + (native ? '' : window.claude ? ' · Artifact' : ' · Browser') + '</p>';
 };
 
@@ -1243,7 +1261,7 @@ function popHtml() {
     if (app || webUpd) h += '<button class="soft" data-act="updcheck">' + (updAsked ? 'Sucht …' : 'Nach Updates suchen') + (upd ? '<b class="badge">1</b>' : '') + '</button>';
     if (canInstall()) h += '<button class="soft" data-act="install">App installieren</button>';
   }
-  h += '<span class="label">Plan</span><button class="soft" data-act="plan">Rhythmus und Sicherung</button>';
+  h += '<span class="label">Plan</span><button class="soft" data-act="plan" data-part="rhythm">Rhythmus</button><button class="soft" data-act="plan" data-part="backup">Sicherung</button>';
   h += '<span class="label">Hilfe</span><button class="soft" data-act="tour">Tutorial starten</button>';
   return h + '<p class="muted small">Version ' + esc(app ? app.versionName() : (window.WEB_VERSION || "1.0")) + (app ? '' : window.claude ? ' · Artifact' : window.WEB_APP ? ' · Web-App' : ' · Browser') + '</p>';
 }
@@ -1351,6 +1369,7 @@ const ACT = {
   freelist: () => go({ view: "free" }),
   libadd: d => go({ view: "form", lib: true, ds: today(), f: Object.assign(newForm(), { kind: d.kind || "kraft" }) }),
   kardiolist: () => go({ view: "kardiolist" }),
+  goals: () => go({ view: "goals" }),
   libedit: d => ACT.edit({ id: d.id, ds: today(), lib: 1 }),
   kadd: d => {
     if (Object.keys(st.ex).some(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === d.name)) return;
@@ -1446,7 +1465,7 @@ const ACT = {
     (navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null))
       .then(r => r && r.update()).catch(() => { }).then(reload, reload);
   },
-  plan: () => { closePop(); go({ view: "settings" }); },
+  plan: d => { closePop(); go({ view: "settings", part: d.part || "rhythm" }); },
   planview: (d, el) => { if (el.closest("#p-week")) openMid({ view: "plan" }); else go({ view: "plan" }); },
   pw: d => { ui.pw = Number(d.p); render(); },
   planadd: d => go({ view: "form", ds: d.ds, fixed: true, f: newForm() }),
@@ -1546,6 +1565,13 @@ const ACT = {
 
 let downLeft = 0;
 document.addEventListener("pointerdown", () => { downLeft = deck.scrollLeft; }, true);
+// Seiten, die nur angeschnitten zu sehen sind, reagieren nicht auf Tippen (Ben, 2026-11-29). Nur die Seite, auf der man gerade ist.
+document.addEventListener("click", e => {
+  const p = e.target.closest && e.target.closest(".pane");
+  if (!p || !swipes()) return;
+  const r = p.getBoundingClientRect(), seen = (Math.min(r.right, window.innerWidth) - Math.max(r.left, 0)) / r.width;
+  if (seen < .9) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
   if (b && e.detail && b.classList.contains("tile") && Math.abs(deck.scrollLeft - downLeft) > 8) return;   // Kachel nach dem Wischen getroffen: kein Tipp (Trainingsplan verschwand sonst beim Zurückwischen)
