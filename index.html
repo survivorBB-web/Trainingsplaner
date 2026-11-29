@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.13.2";window.WEB_CODE=40;window.WEB_NOTES=["Session nur für einen Tag geplant: Entfernen fragt nur noch „Löschen“ oder „Abbrechen“"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.13.3";window.WEB_CODE=41;window.WEB_NOTES=["„Ziele bearbeiten“ ist jetzt ein eigener Knopf in der Woche unter „Splits bearbeiten“"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -433,6 +433,7 @@ const I = {
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
   down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
   grip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" style="stroke-width:3.2"/></svg>'
@@ -671,9 +672,10 @@ VIEWS.week = () => {
   if (weekOff !== 0) html += '<button class="btn ghost" data-act="thisweek">Zur aktuellen Woche</button>';
   else html += todayCard(t) + upcoming(t);
   // Knopf leuchtet, solange sein Menü in der Mitte offen ist (auch Unterseiten), damit man es nach dem Wischen zur Woche sieht (Ben, 2026-11-29)
-  const trail = [ui].concat(stack).map(x => x.view), inPlan = trail.indexOf("plan") >= 0, inSplits = trail.some(v => ["splits", "split", "free", "kardiolist", "goals"].indexOf(v) >= 0);
+  const trail = [ui].concat(stack).map(x => x.view), inPlan = trail.indexOf("plan") >= 0, inSplits = trail.some(v => ["splits", "split", "free", "kardiolist"].indexOf(v) >= 0);
   const navBtn = (act, on, icon, text) => '<button class="btn ghost' + (on ? ' on" aria-current="page"' : '"') + ' data-act="' + act + '">' + icon + text + '</button>';
-  html += navBtn("planview", inPlan, I.plus, "Trainingsplan bearbeiten") + navBtn("splits", inSplits, I.list, "Splits bearbeiten");
+  // Ziele bearbeiten als eigener Knopf unter Splits bearbeiten (Ben, 2026-11-29)
+  html += navBtn("planview", inPlan, I.plus, "Trainingsplan bearbeiten") + navBtn("splits", inSplits, I.list, "Splits bearbeiten") + navBtn("goals", trail.indexOf("goals") >= 0, I.target, "Ziele bearbeiten");
   if (Object.keys(st.ex).some(id => st.ex[id].sample)) html += '<button class="btn ghost" data-act="nosamples">Beispiele entfernen</button>';
   const seen = {};
   for (let i = 0; i < 7; i++) daySessions(st, addDays(mon, i)).forEach(x => { seen[x.key] = seen[x.key] || [x.name, sessColor(x)]; });
@@ -1041,7 +1043,7 @@ const groupNames = gs => gs.map(g => (GROUPS.find(x => x.key === g) || {}).name)
 const dotc = c => '<span class="dot" style="background:' + c + '"></span>';
 VIEWS.splits = () => {
   const row = (act, key, color, name, sub, tag) => '<button class="item" data-act="' + act + '"' + (key ? ' data-key="' + key + '"' : '') + '><span class="bar" style="background:' + color + '"></span><span class="col"><span class="name">' + esc(name) + (tag ? '<span class="tagx">' + tag + '</span>' : '') + '</span><span class="muted small">' + esc(sub) + '</span></span>' + I.next + '</button>';
-  return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<button class="btn ghost" data-act="goals">Ziele bearbeiten</button><div class="list">' +
+  return head("Splits bearbeiten", "Antippen zum Bearbeiten") + '<div class="list">' +
     allSplits().map(sp => row("split", sp.key, sp.color, sp.name, (groupNames(sp.groups) || "Keine Muskelgruppe") + " · " + sp.ids.length + (sp.ids.length === 1 ? " Übung" : " Übungen"), sp.own ? "Eigene" : "")).join("") +
     row("freelist", "", FREE.color, FREE.name, "Kraftübungen anlegen, ändern, löschen") + row("kardiolist", "", KARDIO.color, KARDIO.name, "Kardio-Übungen anlegen, ändern, löschen") + '</div>' +
     '<button class="btn ghost" data-act="newsplit">' + I.plus + 'Eigene Session erstellen</button>';
@@ -1375,7 +1377,7 @@ const ACT = {
   freelist: () => go({ view: "free" }),
   libadd: d => go({ view: "form", lib: true, ds: today(), f: Object.assign(newForm(), { kind: d.kind || "kraft" }) }),
   kardiolist: () => go({ view: "kardiolist" }),
-  goals: () => go({ view: "goals" }),
+  goals: (d, el) => { if (el.closest("#p-week")) openMid({ view: "goals" }); else go({ view: "goals" }); },
   libedit: d => ACT.edit({ id: d.id, ds: today(), lib: 1 }),
   kadd: d => {
     if (Object.keys(st.ex).some(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === d.name)) return;
