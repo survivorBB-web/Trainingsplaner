@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.2";window.WEB_CODE=45;window.WEB_NOTES=["Woche: die Heute-Karte irgendwo antippen öffnet den Tag wie der Wochentag"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.3";window.WEB_CODE=46;window.WEB_NOTES=["Coach-Modus: Name und Plan-Auswahl in einem Feld, der Pfeil daneben wählt einen anderen Plan oder legt einen neuen an"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -184,6 +184,14 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .perex summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
 .perex .row{min-height:32px;border-bottom:1px solid var(--line)}
 .coachov{max-width:100vw}
+.cpick{position:relative;flex:1;min-width:0}
+.cpick .input{padding-right:48px}
+.cpickbtn{position:absolute;right:4px;top:4px;bottom:4px;width:40px;border:none;border-radius:8px;background:var(--raise);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+.cpickbtn svg{transition:transform .2s;transform:rotate(180deg)}
+.cpickbtn[aria-expanded="true"] svg{transform:none}
+.cmenu{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px}
+.cmenu button{min-height:44px;border:none;border-radius:8px;background:transparent;color:var(--ink);text-align:left;padding:0 12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.cmenu button[aria-current]{background:var(--sel-bg)}
 .coachov>*{width:100%;max-width:720px;margin-inline:auto}
 .cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cday{min-height:86px;border:none;border-radius:8px;background:var(--surface);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 3px;color:inherit}
@@ -1321,11 +1329,12 @@ function coachView() {
   const list = (st.coach || []).map(coachFix), c = coachOf(coach.pid) || list[0];
   if (c) coach.pid = c.id;
   let h = '<header class="head"><div class="col"><h1 class="cond h1">Coach-Modus</h1><p class="muted small">Pläne zum Weitergeben, sie landen nicht in deiner Woche</p></div><button class="icon" data-act="coachclose" aria-label="Coach-Modus verlassen">' + I.x + '</button></header>';
-  h += '<div class="row"><select class="input" data-cpick aria-label="Plan wählen">' + list.map(p => '<option value="' + p.id + '"' + (c && p.id === c.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join("") + '<option value="neu">+ Neuer Plan</option></select></div>';
-  if (!c) return h + '<p class="empty">Noch kein Plan. Wähle oben „+ Neuer Plan“.</p>' + coachImport();
+  if (!c) return h + '<button class="btn" data-act="coachpick" data-id="neu">' + I.plus + 'Neuer Plan</button>' + coachImport();
   const ab = c.rhythm === 2;
-  h += '<div class="row" style="gap:8px"><input class="input" data-cname value="' + esc(c.name) + '" aria-label="Name des Plans" autocomplete="off"><div class="segctl" style="grid-template-columns:1fr 1fr;flex-shrink:0;width:132px" role="group" aria-label="Rhythmus">' +
-    [[1, "A/A"], [2, "A/B"]].map(r => '<button data-act="coachrhythm" data-v="' + r[0] + '" aria-pressed="' + (c.rhythm === r[0]) + '">' + r[1] + '</button>').join("") + '</div></div>';
+  // ein Feld: Name tippen zum Umbenennen, Pfeil daneben wählt einen anderen Plan oder legt einen neuen an (Ben, 2026-12-02)
+  h += '<div class="row" style="gap:8px"><div class="cpick"><input class="input" data-cname value="' + esc(c.name) + '" aria-label="Name des Plans" autocomplete="off"><button class="cpickbtn" data-act="coachmenu" aria-expanded="' + !!coach.menu + '" aria-label="Anderen Plan wählen oder neuen anlegen">' + I.down + '</button></div><div class="segctl" style="grid-template-columns:1fr 1fr;flex-shrink:0;width:132px" role="group" aria-label="Rhythmus">' +
+    [[1, "A/A"], [2, "A/B"]].map(r => '<button data-act="coachrhythm" data-v="' + r[0] + '" aria-pressed="' + (c.rhythm === r[0]) + '">' + r[1] + '</button>').join("") + '</div></div>' +
+    (coach.menu ? '<div class="cmenu" role="menu">' + list.map(p => '<button role="menuitem" data-act="coachpick" data-id="' + p.id + '"' + (p.id === c.id ? ' aria-current="true"' : '') + '>' + esc(p.name) + '</button>').join("") + '<button role="menuitem" data-act="coachpick" data-id="neu">' + I.plus + 'Neuer Plan</button></div>' : '');
   // Wochenüberblick: pro Tag die Sessions als farbige Kästchen
   h += (ab ? [0, 1] : [0]).map(w => (ab ? '<span class="label">Woche ' + "AB"[w] + '</span>' : '') + '<div class="cweek">' + c.weeks[w].map((day, i) =>
     '<button class="cday' + (coach.w === w && coach.d === i ? ' on' : '') + '" data-act="coachday" data-w="' + w + '" data-d="' + i + '" aria-label="' + WDL[i] + (ab ? " Woche " + "AB"[w] : "") + '"><span class="cond">' + WD[i] + '</span>' +
@@ -1578,6 +1587,8 @@ const ACT = {
   libadd: d => go({ view: "form", lib: true, ds: today(), f: Object.assign(newForm(), { kind: d.kind || "kraft" }) }),
   kardiolist: () => go({ view: "kardiolist" }),
   coach: () => { closePop(); coach.open = true; if (!(st.coach || []).length) { st.coach = [newCoach()]; save(); } render(); },
+  coachmenu: () => { coach.menu = !coach.menu; render(); },
+  coachpick: d => { if (d.id === "neu") { const c = newCoach(); (st.coach || (st.coach = [])).push(c); coach.pid = c.id; save(); } else coach.pid = d.id; coach.menu = false; coach.d = null; render(); if (d.id === "neu") { const f = $(".coachov [data-cname]"); if (f) { f.focus(); f.select(); } } },
   coachclose: () => { coach.open = false; ui.coachOut = ""; ui.cmsg = ""; render(); },
   coachrhythm: d => { const c = coachOf(coach.pid); c.rhythm = Number(d.v); if (c.rhythm === 1) coach.w = 0; save(); render(); },
   coachday: d => { const w = Number(d.w), i = Number(d.d); if (coach.w === w && coach.d === i) coach.d = null; else { coach.w = w; coach.d = i; } render(); },
@@ -1839,10 +1850,6 @@ document.addEventListener("input", e => {
   const cp = coach.open && coachOf(coach.pid);
   if (cp && el.dataset.cname != null) { cp.name = el.value; save(); }
   if (cp && el.dataset.ce) { const k = el.dataset.ce.split(","), day = cDay(); if (day) { day[Number(k[0])].ex[Number(k[1])][k[2]] = el.value; save(); } }
-  if (el.dataset.cpick != null) {
-    if (el.value === "neu") { const c = newCoach(); (st.coach || (st.coach = [])).push(c); coach.pid = c.id; save(); } else coach.pid = el.value;
-    coach.d = null; render(); return;
-  }
   if (el.dataset.note != null && st.ex[ui.id]) { const t = el.value.trim(); if (t) st.ex[ui.id].note = el.value; else delete st.ex[ui.id].note; save(); }
   if (el.dataset.spname != null && st.splits[ui.key]) { st.splits[ui.key].name = el.value.trim() || "Eigene Session"; save(); }
 });
