@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15";window.WEB_CODE=43;window.WEB_NOTES=["Coach-Modus neu: Vollbild mit Kreuz oben, Woche mit Rhythmus A/A oder A/B, Tag antippen zeigt Splits, Muskelgruppen und Übungen und darunter Hinzufügen","Session planen: Wiederholung als Aufklapp-Liste","Zoomen mit zwei Fingern ist aus","Beim Ziehen in Split bearbeiten wird kein Text mehr markiert","Zahnrad: Gewicht-Schritte erst als Knopf, darunter die Auswahl"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.1";window.WEB_CODE=44;window.WEB_NOTES=["Session planen: „Freies Training“ ist ein eigener Punkt neben Kraft und Kardio","Wiederholung auch beim Planen aus dem Trainingsplan, Start frühestens heute"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -903,11 +903,15 @@ VIEWS.form = () => {
 
   let html = head("Session planen", sub);
   // Wiederholung: Plan (folgt dem Rhythmus) oder eigener Abstand ab diesem Tag (Ben, 2026-12-02)
-  if (!ui.fixed) {   // als Aufklapp-Liste (Ben, 2026-12-02)
-    const o = [["day", "Nur am " + fmt(ds)], ["plan", "Im Plan: jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")]].concat(REC.map(r => ["r" + r[0], r[1]]));
+  {   // als Aufklapp-Liste, auch beim Planen aus dem Trainingsplan (dort ohne „Nur am“) (Ben, 2026-12-02)
+    const o = (ui.fixed ? [] : [["day", "Nur am " + fmt(ds)]]).concat([["plan", "Im Plan: jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")]], REC.map(r => ["r" + r[0], r[1] + " ab " + fmt(recStart(ds, r[0]))]));
+    if (ui.fixed && f.scope === "day") f.scope = "plan";
     html += '<label class="field"><span>Wiederholung</span><select class="input" data-f="scope">' + o.map(x => '<option value="' + x[0] + '"' + (f.scope === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join("") + '</select></label>';
   }
-  html += '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>';
+  // Art: Kraft (Splits), Freies Training und Kardio als drei eigene Punkte (Ben, 2026-12-02)
+  if (f.art) { if (f.art === "kardio") f.kind = "kardio"; else { f.kind = "kraft"; f.pick = f.art === "frei" ? "frei" : (f.pick === "frei" ? "" : f.pick); } delete f.art; }
+  const art = f.kind === "kardio" ? "kardio" : f.pick === "frei" ? "frei" : "kraft";
+  html += '<fieldset class="field"><legend>Art</legend><div class="choices">' + [["kraft", "Kraft"], ["frei", FREE.name], ["kardio", "Kardio"]].map(a => '<label class="choice"><input type="radio" name="art" value="' + a[0] + '" data-radio="art"' + (art === a[0] ? ' checked' : '') + '><span>' + a[1] + '</span></label>').join("") + '</div></fieldset>';
   const inDay = dayList(st, ds), avail = id => okEx(st, id) && inDay.indexOf(id) < 0;
   const chip = id => '<button class="tab" data-act="addexisting" data-id="' + id + '">' + dot(groupOf(st.ex[id]).color) + esc(st.ex[id].name) + '</button>';
   if (f.kind === "kardio") {
@@ -918,7 +922,7 @@ VIEWS.form = () => {
     if (shown.length) html += '<fieldset class="field"><legend>Antippen zum Hinzufügen</legend><div class="choices">' + shown.map(n => '<button class="tab" data-act="kpreset" data-name="' + esc(n) + '">' + dot(KARDIO.color) + esc(n) + '</button>').join("") + '</div></fieldset>';
     return html + '<div class="sep"></div><span class="label">Andere Kardio-Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
   }
-  html += '<fieldset class="field"><legend>Split</legend><div class="choices">' + allSplits().map(sp => radio("pick", sp.key, esc(sp.name), dot(sp.color))).join("") + radio("pick", "frei", FREE.name, dot(FREE.color)) + '</div></fieldset>';
+  if (art !== "frei") html += '<fieldset class="field"><legend>Split</legend><div class="choices">' + allSplits().map(sp => radio("pick", sp.key, esc(sp.name), dot(sp.color))).join("") + '</div></fieldset>';
   if (!f.pick) return html + msg;
   if (f.pick !== "frei") {
     const sp = splitOf(st, f.pick);
@@ -1526,11 +1530,13 @@ function snapshot() { const s = JSON.stringify(st); return () => { st = JSON.par
 const newForm = () => ({ name: "", kind: "kraft", pick: "", group: "", kg: "", reps: "10", sets: "3", track: "dauer", min: "30", kcal: "200", scope: "plan" });
 // id: Übungs-id oder Split-Verweis "s:push". Steht er schon im Tag, passiert nichts.
 const REC = [[1, "Täglich"], [2, "Alle 2 Tage"], [3, "Alle 3 Tage"], [7, "Jede Woche"], [14, "Alle 2 Wochen"], [28, "Alle 4 Wochen"]];
+// Start einer Wiederholung frühestens heute; Wochen-Abstände bleiben auf demselben Wochentag
+function recStart(ds, every) { const t = today(); if (ds >= t) return ds; if (every % 7) return t; let d = ds; while (d < t) d = addDays(d, 7); return d; }
 const recName = n => (REC.find(r => r[0] === n) || [0, "Alle " + n + " Tage"])[1];
 function addToDay(ds, id, scope) {
   if (st.ex[id]) st.ex[id].used = Date.now();   // für „Zuletzt benutzt“
   if (dayRaw(st, ds).indexOf(id) >= 0) return;
-  if (/^r\d+$/.test(scope || "")) { (st.rec || (st.rec = [])).push({ id: uid(), item: id, start: ds, every: Number(scope.slice(1)) }); return; }
+  if (/^r\d+$/.test(scope || "")) { const every = Number(scope.slice(1)); (st.rec || (st.rec = [])).push({ id: uid(), item: id, start: recStart(ds, every), every: every }); return; }
   if (scope === "day") st.days[ds] = dayBase(st, ds).concat(id);
   else {
     st.plan[planWeek(st, ds)][weekday(ds)].push(id);
@@ -1641,9 +1647,9 @@ const ACT = {
     const undo = snapshot();
     let id = Object.keys(st.ex).find(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === d.name);   // nie das Beispiel: „Beispiele entfernen“ löscht es samt Einträgen
     if (!id) { id = uid(); st.ex[id] = { name: d.name, kind: "kardio", track: "dauer", min: 30, kcal: 0 }; }
-    addToDay(ui.ds, id, ui.fixed ? "plan" : ui.f.scope); save(); back(); toast(d.name + " hinzugefügt", undo);
+    addToDay(ui.ds, id, ui.f.scope); save(); back(); toast(d.name + " hinzugefügt", undo);
   },
-  addexisting: d => { const undo = snapshot(); addToDay(ui.ds, d.id, ui.fixed ? "plan" : ui.f.scope); save(); back(); toast(st.ex[d.id].name + " hinzugefügt", undo); },
+  addexisting: d => { const undo = snapshot(); addToDay(ui.ds, d.id, ui.f.scope); save(); back(); toast(st.ex[d.id].name + " hinzugefügt", undo); },
   saveform: () => {
     const f = ui.f, name = f.name.trim();
     const fail = m => { ui.msg = m; render(); toast(m); };   // Meldung auch unten einblenden, die Zeile über dem Knopf übersieht man leicht
@@ -1651,7 +1657,7 @@ const ACT = {
     if (!edit && !ui.lib && f.kind === "kraft" && f.pick !== "frei") {
       const sp = f.pick && splitOf(st, f.pick);
       if (!sp) return fail("Bitte wähle einen Split oder Freies Training.");
-      addToDay(ui.ds, "s:" + sp.key, ui.fixed ? "plan" : f.scope);
+      addToDay(ui.ds, "s:" + sp.key, f.scope);
       save(); back(); toast(sp.name + " geplant"); return;
     }
     if (!name) return fail("Bitte gib der Übung einen Namen.");
@@ -1666,7 +1672,7 @@ const ACT = {
     if (edit) { const nt = (f.note || "").trim(); if (nt) ex.note = nt; else delete ex.note; }
     if (!edit) {
       const id = uid(); st.ex[id] = ex;
-      if (ui.lib) ex.used = Date.now(); else addToDay(ui.ds, id, ui.fixed ? "plan" : f.scope);
+      if (ui.lib) ex.used = Date.now(); else addToDay(ui.ds, id, f.scope);
       if (ex.kind === "kraft" && st.cat[ex.group] && st.cat[ex.group].indexOf(id) < 0) st.cat[ex.group].push(id);   // auch unter Splits bearbeiten wählbar
     }
     save(); back(); toast(edit ? "Gespeichert" : name + " angelegt");
