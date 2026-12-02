@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.14";window.WEB_CODE=42;window.WEB_NOTES=["Session planen: eigene Wiederholung (täglich, alle 2 oder 3 Tage, jede Woche, alle 2 oder 4 Wochen), unabhängig vom Plan","Übung: Notiz unter „Trainiert“, Unilateral-Schalter (Gewicht pro Seite zählt doppelt), „Letztes Mal“ zeigt jeden Satz mit kg","Tag geschafft: Fenster mit dem insgesamt bewegten Gewicht, aufklappbar pro Übung","Zahnrad: Gewicht-Schritte wählbar und neuer Coach-Modus für Pläne zum Weitergeben (Text oder App-Code)","Splits bearbeiten: Muskelgruppen zum Aufklappen, Reihenfolge erst nach kurzem Halten ziehen, mit Animation","„Ziele \u0026 Notizen bearbeiten“, Kardio-Ziel ohne Zeit möglich"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15";window.WEB_CODE=43;window.WEB_NOTES=["Coach-Modus neu: Vollbild mit Kreuz oben, Woche mit Rhythmus A/A oder A/B, Tag antippen zeigt Splits, Muskelgruppen und Übungen und darunter Hinzufügen","Session planen: Wiederholung als Aufklapp-Liste","Zoomen mit zwei Fingern ist aus","Beim Ziehen in Split bearbeiten wird kein Text mehr markiert","Zahnrad: Gewicht-Schritte erst als Knopf, darunter die Auswahl"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -17,7 +17,7 @@
   --sel-bg:#F7D9C2;--danger:#A84A44;--danger-ink:#FFF5F3;--toast-act:#FFA566;--shadow:rgba(60,40,20,.22);color-scheme:light}
 :root[data-theme="light"] .graph polyline{filter:brightness(.72) saturate(1.5)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:400 15px/1.5 "Barlow","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y;margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:400 15px/1.5 "Barlow","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 /* --peek: sichtbarer Rand der Nachbarseite, --lap: so weit liegt sie unter der Hauptseite. Erste und letzte Seite reichen bis zum Bildschirmrand. */
 /* fixed + inset:0 statt 100dvh: auf dem iPhone als Web-App war 100dvh kürzer als der Bildschirm, unten blieb ein schwarzer Streifen */
 .deck{--peek:40px;--lap:20px;position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -98,9 +98,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .exrow .icon{height:auto;min-height:48px;background:var(--surface);color:var(--muted)}
 .btn.slim{min-height:44px;font-size:16px}
 .btn.ghost.on{border-color:var(--kraft);background:var(--sel-bg);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--kraft)}
-.allg{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
+.coachov,.allg{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
   padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-@media (display-mode:standalone){.allg{padding-top:calc(max(20px,env(safe-area-inset-top,0px)) + 24px)}}
+@media (display-mode:standalone){.coachov,.allg{padding-top:calc(max(20px,env(safe-area-inset-top,0px)) + 24px)}}
 .allbox{display:flex;flex-direction:column;gap:8px}
 .allg .chart.big{height:min(62vh,560px);height:min(62dvh,560px)}
 .glegend{display:flex;flex-wrap:wrap;gap:6px}
@@ -182,14 +182,23 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .total .num{font-size:30px;color:var(--ink);margin-right:6px}
 .perex summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
 .perex .row{min-height:32px;border-bottom:1px solid var(--line)}
-.cday{gap:6px}
-.cdn{height:44px;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:18px;background:transparent;border-color:transparent;padding:0 6px;flex:1}
-.cdn:focus{border-color:var(--kraft)}
+.coachov{max-width:100vw}
+.coachov>*{width:100%;max-width:720px;margin-inline:auto}
+.cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cday{min-height:86px;border:none;border-radius:8px;background:var(--surface);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 3px;color:inherit}
+.cday .cond{font-size:13px;text-align:center}
+.cday .small{text-align:center;font-size:11px}
+.cday.on{box-shadow:inset 0 0 0 2px var(--kraft);background:var(--sel-bg)}
+.cpanel{gap:10px}
+.cses{display:flex;flex-direction:column;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cses:last-child{border-bottom:none}
+.cses .crow{border-bottom:none;padding-bottom:4px}
+.cadd{gap:8px}
 /* eine Übung: oben Name und Kreuz, darunter Sätze, Wdh, kg */
 .crow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:4px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .crow>:nth-child(1){grid-column:1/4;grid-row:1}
 .crow>:nth-child(2){grid-column:1;grid-row:2}.crow>:nth-child(3){grid-column:2;grid-row:2}.crow>:nth-child(4){grid-column:3;grid-row:2}
-.crow>button{grid-column:4;grid-row:1}
+.crow>button.icon{grid-column:4;grid-row:1}
 .crow .input{height:44px;padding:0 8px;font-size:15px}
 .crow .input.num{text-align:left;padding:0 0 0 10px;width:100%}
 .cin{position:relative;display:block;min-width:0}
@@ -206,7 +215,7 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .chipx>button{height:100%;border:none;background:transparent;color:inherit;display:flex;align-items:center;gap:6px;padding:0 2px 0 12px;font:inherit;text-transform:inherit;letter-spacing:inherit}
 .chipx>.x{width:38px;padding:0;justify-content:center;color:var(--muted)}
 .chipx>.x svg{width:16px;height:16px}
-.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .orderbox{height:50vh;height:50dvh;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .orderbox .empty{padding:10px}
 .orow{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:4px 2px 4px 10px;min-height:58px}
@@ -543,6 +552,7 @@ window.appBack = () => {
   if ($(".sheet-wrap")) { closeSheet(); return true; }
   if ($(".pop")) { closePop(); return true; }
   if (tourAt >= 0) { tour(-1); return true; }
+  if (coach.open) { ACT.coachclose(); return true; }
   if (prog.all) { ACT.allclose(); return true; }
   if (stack.length) { back(); return true; }
   if (swipes() && current() !== 0) { show(0); return true; }
@@ -557,6 +567,11 @@ function render() {
     el.innerHTML = view(); el.scrollTop = y; el.querySelectorAll(".wheel").forEach(setupWheel);
     const ob2 = el.querySelector(".orderbox"); if (ob2) ob2.scrollTop = oy;
   });
+  let cv = $(".coachov");
+  if (coach.open) {
+    if (!cv) { cv = document.createElement("div"); cv.className = "coachov"; cv.setAttribute("role", "dialog"); cv.setAttribute("aria-modal", "true"); cv.setAttribute("aria-label", "Coach-Modus"); document.body.append(cv); }
+    const cy = cv.scrollTop; cv.innerHTML = coachView(); cv.scrollTop = cy;
+  } else if (cv) cv.remove();
   let ov = $(".allg");
   if (prog.all) {
     if (!ov) { ov = document.createElement("div"); ov.className = "allg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Alle Graphen"); document.body.append(ov); }
@@ -565,6 +580,8 @@ function render() {
   drawCharts();
 }
 
+// Zoomen mit zwei Fingern aus (Ben, 2026-12-02). iPhone hält sich nicht an user-scalable=no, deshalb zusätzlich die Geste abfangen.
+["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 /* Wischen auf dem Handy: der Bereich in der Mitte ist voll da, die Nachbarn rücken etwas nach hinten. */
 const deck = $("#deck");
 const swipes = () => deck.scrollWidth > deck.clientWidth + 4;
@@ -620,6 +637,7 @@ window.addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(
 const WHEEL = { kg: [2.5, 300], reps: [1, 100], sets: [1, 20], min: [1, 300], kcal: [10, 3000] };   // Schritt, Höchstwert
 // Gewicht-Schritte stellt man im Zahnrad-Menü ein (Ben, 2026-12-02)
 const KG_STEPS = [0.5, 1, 1.25, 2.5, 5];
+let popKg = false;
 const stepOf = k => k === "kg" ? (st.kgStep || 2.5) : WHEEL[k][0];
 const wheel = (input, key, big) => '<div class="wheel' + (big ? ' big' : '') + '" data-wheel="' + key + '"><div class="wheel-list" aria-hidden="true"></div>' + input + '</div>';
 function setupWheel(w) {
@@ -885,8 +903,10 @@ VIEWS.form = () => {
 
   let html = head("Session planen", sub);
   // Wiederholung: Plan (folgt dem Rhythmus) oder eigener Abstand ab diesem Tag (Ben, 2026-12-02)
-  if (!ui.fixed) html += '<fieldset class="field"><legend>Wiederholung</legend><div class="choices">' + radio("scope", "day", "Nur am " + fmt(ds)) + radio("scope", "plan", "Im Plan: jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")) +
-    REC.map(r => radio("scope", "r" + r[0], r[1])).join("") + '</div></fieldset>';
+  if (!ui.fixed) {   // als Aufklapp-Liste (Ben, 2026-12-02)
+    const o = [["day", "Nur am " + fmt(ds)], ["plan", "Im Plan: jeden " + WDL[weekday(ds)] + (pl ? " (" + pl + ")" : "")]].concat(REC.map(r => ["r" + r[0], r[1]]));
+    html += '<label class="field"><span>Wiederholung</span><select class="input" data-f="scope">' + o.map(x => '<option value="' + x[0] + '"' + (f.scope === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join("") + '</select></label>';
+  }
   html += '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>';
   const inDay = dayList(st, ds), avail = id => okEx(st, id) && inDay.indexOf(id) < 0;
   const chip = id => '<button class="tab" data-act="addexisting" data-id="' + id + '">' + dot(groupOf(st.ex[id]).color) + esc(st.ex[id].name) + '</button>';
@@ -1245,6 +1265,8 @@ function endDrag() {
   drag = null; saveOrder(ids); render();
 }
 document.addEventListener("pointerup", endDrag);
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".order")) e.preventDefault(); });   // langes Halten: kein Menü, keine Markierung
+document.addEventListener("selectstart", e => { if (press || drag) e.preventDefault(); });
 document.addEventListener("pointercancel", endDrag);
 // Ohne Finger: Griff fokussieren, Pfeil hoch oder runter verschiebt
 document.addEventListener("keydown", e => {
@@ -1257,50 +1279,83 @@ document.addEventListener("keydown", e => {
   const n = document.querySelector('.orow[data-id="' + id + '"] [data-grip]'); if (n) n.focus();
 });
 
-/* Coach-Modus (Ben, 2026-12-02): Trainingspläne nur zum Weitergeben. Name, Tage mit Übungen, Ziele nur bei Bedarf.
-   Sie landen nicht in der Woche. Kopieren als lesbarer Text oder als Code, den eine andere Trainingsplaner-App einfügen kann. */
+/* Coach-Modus (Ben, 2026-12-02, zweite Fassung): Vollbild über allem, Kreuz oben zum Verlassen. Ein Plan hat einen Rhythmus (A/A jede Woche gleich, A/B im Wechsel)
+   und eine Woche bzw. Woche A und B. Tag antippen: oben der Überblick (Sessions, Muskelgruppen, Übungen, Ziele nach Bedarf), darunter Session hinzufügen.
+   Pläne landen nie in der eigenen Woche; kopieren als Text oder als App-Code. */
+const coach = { open: false, pid: null, w: 0, d: null };
 const coachOf = id => (st.coach || []).find(c => c.id === id);
-function coachText(c) {
-  return c.name + "\n" + c.days.map(d => "\n" + d.name + "\n" + d.items.filter(x => x.name.trim()).map(x => {
-    const t = (x.sets && x.reps ? x.sets + " × " + x.reps : x.reps ? x.reps + " Wdh" : x.sets ? x.sets + " Sätze" : "") + (x.kg ? (x.sets || x.reps ? " · " : "") + x.kg + " kg" : "");
-    return "• " + x.name.trim() + (t ? " – " + t : "");
-  }).join("\n")).join("\n");
+const week7 = () => [[], [], [], [], [], [], []];
+const newCoach = () => ({ id: uid(), name: "Neuer Plan", rhythm: 1, weeks: [week7(), week7()] });
+// Pläne aus 1.14 (Liste von Tagen) in die Woche übernehmen: Tag 1 = Montag usw.
+function coachFix(c) {
+  if (c.weeks) return c;
+  const w = week7();
+  (c.days || []).slice(0, 7).forEach((d, i) => { const ex = d.items.filter(x => x.name.trim()).map(x => ({ name: x.name.trim(), sets: x.sets || "", reps: x.reps || "", kg: x.kg || "" })); if (ex.length) w[i] = [{ name: d.name || FREE.name, color: FREE.color, groups: [], ex: ex }]; });
+  c.weeks = [w, week7()]; c.rhythm = 1; delete c.days; return c;
 }
-const coachCode = c => "TPLAN:" + btoa(unescape(encodeURIComponent(JSON.stringify({ n: c.name, d: c.days.map(d => ({ n: d.name, i: d.items.filter(x => x.name.trim()).map(x => [x.name.trim(), x.sets || "", x.reps || "", x.kg || ""]) })) }))));
+const cTarget = x => x.kind === "kardio" ? (x.min ? x.min + " min" : "") : (x.sets && x.reps ? x.sets + " × " + x.reps : x.reps ? x.reps + " Wdh" : x.sets ? x.sets + " Sätze" : "") + (x.kg ? (x.sets || x.reps ? " · " : "") + x.kg + " kg" : "");
+function coachText(c) {
+  const ab = c.rhythm === 2;
+  return c.name + (ab ? " (Woche A und B im Wechsel)" : " (jede Woche gleich)") + "\n" + (ab ? [0, 1] : [0]).map(w => (ab ? "\n== Woche " + "AB"[w] + " ==" : "") + c.weeks[w].map((day, i) => day.length ? "\n" + WDL[i] + ": " + day.map(x => x.name).join(", ") + "\n" + day.map(x => x.ex.map(e => "• " + e.name + (cTarget(e) ? " – " + cTarget(e) : "")).join("\n")).join("\n") : "").join("")).join("\n");
+}
+const coachCode = c => "TPLAN2:" + btoa(unescape(encodeURIComponent(JSON.stringify({ n: c.name, r: c.rhythm, w: c.weeks.slice(0, c.rhythm) }))));
 function coachParse(t) {
-  const m = String(t || "").replace(/\s/g, "").match(/TPLAN:([A-Za-z0-9+/=]+)/);
+  const m = String(t || "").replace(/\s/g, "").match(/TPLAN(2?):([A-Za-z0-9+/=]+)/);
   if (!m) return null;
   try {
-    const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-    return { id: uid(), name: String(o.n || "Plan"), days: (o.d || []).map(d => ({ name: String(d.n || "Tag"), items: (d.i || []).map(x => ({ name: String(x[0] || ""), sets: String(x[1] || ""), reps: String(x[2] || ""), kg: String(x[3] || "") })) })) };
+    const o = JSON.parse(decodeURIComponent(escape(atob(m[2]))));
+    if (!m[1]) return coachFix({ id: uid(), name: String(o.n || "Plan"), days: (o.d || []).map(d => ({ name: String(d.n || "Tag"), items: (d.i || []).map(x => ({ name: String(x[0] || ""), sets: String(x[1] || ""), reps: String(x[2] || ""), kg: String(x[3] || "") })) })) });
+    const c = newCoach(); c.name = String(o.n || "Plan"); c.rhythm = o.r === 2 ? 2 : 1;
+    (o.w || []).slice(0, 2).forEach((wk, wi) => { c.weeks[wi] = week7().map((x, di) => (wk[di] || []).map(se => ({ name: String(se.name || ""), color: String(se.color || FREE.color), groups: (se.groups || []).map(String), ex: (se.ex || []).map(e => e.kind === "kardio" ? { name: String(e.name || ""), kind: "kardio", min: String(e.min || "") } : { name: String(e.name || ""), sets: String(e.sets || ""), reps: String(e.reps || ""), kg: String(e.kg || "") }) }))); });
+    return c;
   } catch (e) { return null; }
 }
-VIEWS.coach = () => {
-  const list = st.coach || [];
-  return head("Coach-Modus", "Trainingspläne erstellen und weitergeben") + '<button class="btn" data-act="coachnew">' + I.plus + 'Neuer Plan</button>' +
-    (list.length ? '<div class="list">' + list.map(c => { const n = c.days.reduce((t, d) => t + d.items.filter(x => x.name.trim()).length, 0);
-      return '<button class="item" data-act="coachopen" data-id="' + c.id + '"><span class="col"><span class="name">' + esc(c.name) + '</span><span class="muted small">' + c.days.length + (c.days.length === 1 ? " Tag" : " Tage") + ' · ' + n + (n === 1 ? " Übung" : " Übungen") + '</span></span>' + I.next + '</button>'; }).join("") + '</div>'
-      : '<p class="empty">Noch kein Plan. Die Pläne hier landen nicht in deiner Woche, sie sind zum Weitergeben.</p>') +
-    '<div class="sep"></div><label class="field"><span>Plan einfügen (App-Code von jemand anderem)</span><textarea class="input" id="coachin" rows="3" spellcheck="false" placeholder="TPLAN:…"></textarea></label><button class="btn ghost" data-act="coachimport">Einfügen</button><p class="msg" role="status">' + (ui.msg || '') + '</p>';
-};
-VIEWS.coachplan = () => {
-  const c = coachOf(ui.cid);
-  if (!c) return head("Plan fehlt") + '<p class="empty">Diesen Plan gibt es nicht mehr.</p>';
-  const names = Object.keys(st.ex).filter(id => okEx(st, id) && !st.ex[id].sample).map(id => st.ex[id].name).filter((n, i, a) => a.indexOf(n) === i).sort((x, y) => x.localeCompare(y));
-  let html = head(c.name || "Plan", "Ziele nur bei Bedarf") + '<datalist id="exnames">' + names.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist>' +
-    '<label class="field"><span>Name des Plans</span><input class="input" data-cp="name" value="' + esc(c.name) + '" autocomplete="off"></label>';
-  html += c.days.map((d, i) => '<section class="pday cday" aria-label="' + esc(d.name) + '"><div class="pday-h"><input class="input cdn" data-cd="' + i + '" value="' + esc(d.name) + '" aria-label="Name des Tages"><button class="icon" data-act="coachdayrm" data-i="' + i + '" aria-label="' + esc(d.name) + ' löschen">' + I.x + '</button></div>' +
-        d.items.map((x, j) => '<div class="crow"><input class="input" list="exnames" data-ci="' + i + ',' + j + ',name" value="' + esc(x.name) + '" placeholder="Übung" aria-label="Übung" autocomplete="off">' +
-      ["sets", "reps", "kg"].map(k => '<label class="cin"><input class="input num" inputmode="decimal" data-ci="' + i + ',' + j + ',' + k + '" value="' + esc(x[k] || "") + '" placeholder="–" aria-label="' + ({ sets: "Sätze", reps: "Wiederholungen", kg: "Gewicht in kg" })[k] + '"><span aria-hidden="true">' + ({ sets: "Sätze", reps: "Wdh", kg: "kg" })[k] + '</span></label>').join("") +
-      '<button class="icon" data-act="coachitemrm" data-i="' + i + '" data-j="' + j + '" aria-label="Übung löschen">' + I.x + '</button></div>').join("") +
-    '<button class="btn ghost slim" data-act="coachitemadd" data-i="' + i + '">' + I.plus + 'Übung</button></section>').join("");
-  html += '<button class="btn ghost" data-act="coachdayadd">' + I.plus + 'Tag hinzufügen</button>' +
-    '<div class="duo"><button class="btn" data-act="coachcopy" data-k="text">Als Text kopieren</button><button class="btn" data-act="coachcopy" data-k="code">App-Code kopieren</button></div>' +
-    '<p class="msg" role="status">' + (ui.msg || '') + '</p>' + (ui.coachOut ? '<textarea class="input" id="coachout" rows="6" readonly>' + esc(ui.coachOut) + '</textarea>' : '') +
-    '<p class="muted small">Text zum Lesen, z. B. per WhatsApp. Den App-Code fügt die andere Person im Coach-Modus ihrer Trainingsplaner-App ein.</p>' +
-    '<button class="btn ghost" data-act="coachdel">Plan löschen</button>';
-  return html;
-};
+const cDay = () => { const c = coachOf(coach.pid); return c && coach.d != null ? c.weeks[coach.w][coach.d] : null; };
+function coachView() {
+  const list = (st.coach || []).map(coachFix), c = coachOf(coach.pid) || list[0];
+  if (c) coach.pid = c.id;
+  let h = '<header class="head"><div class="col"><h1 class="cond h1">Coach-Modus</h1><p class="muted small">Pläne zum Weitergeben, sie landen nicht in deiner Woche</p></div><button class="icon" data-act="coachclose" aria-label="Coach-Modus verlassen">' + I.x + '</button></header>';
+  h += '<div class="row"><select class="input" data-cpick aria-label="Plan wählen">' + list.map(p => '<option value="' + p.id + '"' + (c && p.id === c.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join("") + '<option value="neu">+ Neuer Plan</option></select></div>';
+  if (!c) return h + '<p class="empty">Noch kein Plan. Wähle oben „+ Neuer Plan“.</p>' + coachImport();
+  const ab = c.rhythm === 2;
+  h += '<div class="row" style="gap:8px"><input class="input" data-cname value="' + esc(c.name) + '" aria-label="Name des Plans" autocomplete="off"><div class="segctl" style="grid-template-columns:1fr 1fr;flex-shrink:0;width:132px" role="group" aria-label="Rhythmus">' +
+    [[1, "A/A"], [2, "A/B"]].map(r => '<button data-act="coachrhythm" data-v="' + r[0] + '" aria-pressed="' + (c.rhythm === r[0]) + '">' + r[1] + '</button>').join("") + '</div></div>';
+  // Wochenüberblick: pro Tag die Sessions als farbige Kästchen
+  h += (ab ? [0, 1] : [0]).map(w => (ab ? '<span class="label">Woche ' + "AB"[w] + '</span>' : '') + '<div class="cweek">' + c.weeks[w].map((day, i) =>
+    '<button class="cday' + (coach.w === w && coach.d === i ? ' on' : '') + '" data-act="coachday" data-w="' + w + '" data-d="' + i + '" aria-label="' + WDL[i] + (ab ? " Woche " + "AB"[w] : "") + '"><span class="cond">' + WD[i] + '</span>' +
+      (day.length ? day.map(x => '<span class="sbox" style="background:' + x.color + ';color:' + inkOn(x.color, "#14181f") + '">' + boxName(x.name) + '</span>').join("") : '<span class="muted small">frei</span>') + '</button>').join("") + '</div>').join("");
+  const day = cDay();
+  if (day) {
+    h += '<section class="card cpanel" aria-label="Tag"><span class="label">' + WDL[coach.d] + (ab ? " · Woche " + "AB"[coach.w] : "") + '</span>' +
+      (day.length ? day.map((x, si) => '<div class="cses"><div class="row" style="gap:8px"><span class="dot" style="background:' + x.color + ';width:12px;height:12px"></span><span class="name" style="flex:1">' + esc(x.name) + '</span><button class="icon" style="width:40px;height:40px;background:transparent;color:var(--muted)" data-act="coachsesrm" data-s="' + si + '" aria-label="' + esc(x.name) + ' entfernen">' + I.x + '</button></div>' +
+        (x.groups.length ? '<p class="muted small">' + esc(groupNames(x.groups)) + '</p>' : '') +
+        x.ex.map((e, ei) => '<div class="crow"><input class="input" data-ce="' + si + ',' + ei + ',name" value="' + esc(e.name) + '" aria-label="Übung" autocomplete="off">' +
+          (e.kind === "kardio" ? [["min", "min", "Dauer in Minuten"]] : [["sets", "Sätze", "Sätze"], ["reps", "Wdh", "Wiederholungen"], ["kg", "kg", "Gewicht in kg"]]).map(k => '<label class="cin"><input class="input num" inputmode="decimal" data-ce="' + si + ',' + ei + ',' + k[0] + '" value="' + esc(e[k[0]] || "") + '" placeholder="–" aria-label="' + k[2] + '"><span aria-hidden="true">' + k[1] + '</span></label>').join("") +
+          '<button class="icon" data-act="coachexrm" data-s="' + si + '" data-e="' + ei + '" aria-label="' + esc(e.name) + ' entfernen">' + I.x + '</button></div>').join("") + '</div>').join("")
+        : '<p class="muted small">Noch nichts geplant.</p>') + '</section>';
+    // Session hinzufügen: Splits, freie Übung, Kardio
+    const names = Object.keys(st.ex).filter(id => okEx(st, id) && !st.ex[id].sample).map(id => st.ex[id].name).filter((n, i, a) => a.indexOf(n) === i).sort((x, y) => x.localeCompare(y));
+    h += '<section class="field cadd" aria-label="Session hinzufügen"><span class="label">Hinzufügen</span><div class="choices">' + allSplits().map(sp => '<button class="tab" data-act="coachsplit" data-key="' + sp.key + '">' + dotc(sp.color) + esc(sp.name) + '</button>').join("") + '</div>' +
+      '<datalist id="exnames">' + names.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist>' +
+      '<div class="row"><input class="input" id="cexname" list="exnames" placeholder="Einzelne Übung, z. B. Seitheben" autocomplete="off"><button class="btn slim" style="width:auto" data-act="coachex">' + I.plus + '</button></div>' +
+      '<div class="choices">' + KARDIO_PRESETS.map(n => '<button class="tab" data-act="coachkardio" data-name="' + n + '">' + dotc(KARDIO.color) + n + '</button>').join("") + '</div></section>';
+  } else h += '<p class="muted small">Tippe auf einen Tag, um ihn zu planen.</p>';
+  h += '<div class="duo"><button class="btn" data-act="coachcopy" data-k="text">Als Text kopieren</button><button class="btn" data-act="coachcopy" data-k="code">App-Code kopieren</button></div>' +
+    '<p class="msg" role="status">' + (ui.cmsg || '') + '</p>' + (ui.coachOut ? '<textarea class="input" id="coachout" rows="6" readonly>' + esc(ui.coachOut) + '</textarea>' : '') +
+    '<button class="btn ghost slim" data-act="coachdel">Plan löschen</button>' + coachImport();
+  return h;
+}
+const coachImport = () => '<div class="sep"></div><label class="field"><span>Plan einfügen (App-Code von jemand anderem)</span><textarea class="input" id="coachin" rows="2" spellcheck="false" placeholder="TPLAN2:…"></textarea></label><button class="btn ghost slim" data-act="coachimport">Einfügen</button>';
+function coachAdd(se) {   // in den gewählten Tag
+  const day = cDay(); if (!day) return;
+  day.push(se); save(); render();
+}
+function coachFreeSes(day, kardio) {   // Freies Training bzw. Kardio des Tages, sonst neu
+  const name = kardio ? KARDIO.name : FREE.name;
+  let se = day.find(x => x.name === name);
+  if (!se) { se = { name: name, color: kardio ? KARDIO.color : FREE.color, groups: [], ex: [] }; day.push(se); }
+  return se;
+}
 VIEWS.settings = () => {
   const t = today(), a = planWeek(st, t) === 0;
   const opt = (name, value, text, on) => '<label class="choice"><input type="radio" name="' + name + '" value="' + value + '" data-setting="' + name + '"' + (on ? ' checked' : '') + '><span>' + text + '</span></label>';
@@ -1400,8 +1455,9 @@ function popHtml() {
     if (app || webUpd) h += '<button class="soft" data-act="updcheck">' + (updAsked ? 'Sucht …' : 'Nach Updates suchen') + (upd ? '<b class="badge">1</b>' : '') + '</button>';
     if (canInstall()) h += '<button class="soft" data-act="install">App installieren</button>';
   }
-  h += '<span class="label">Gewicht-Schritte</span><div class="segctl" style="grid-template-columns:repeat(5,minmax(0,1fr))" role="group" aria-label="Gewicht-Schritte in kg">' +
-    KG_STEPS.map(v => '<button data-act="kgstep" data-v="' + v + '" aria-pressed="' + ((st.kgStep || 2.5) === v) + '">' + num(v) + '</button>').join("") + '</div>';
+  // erst ein Knopf, darunter die Schritte zum Wählen (Ben, 2026-12-02)
+  h += '<span class="label">Training</span><button class="soft" data-act="kgopen" aria-expanded="' + popKg + '">Gewicht-Schritte: ' + num(st.kgStep || 2.5) + ' kg</button>' + (popKg ? '<div class="segctl" style="grid-template-columns:repeat(5,minmax(0,1fr))" role="group" aria-label="Gewicht-Schritte in kg">' +
+    KG_STEPS.map(v => '<button data-act="kgstep" data-v="' + v + '" aria-pressed="' + ((st.kgStep || 2.5) === v) + '">' + num(v) + '</button>').join("") + '</div>' : '');
   h += '<span class="label">Plan</span><button class="soft" data-act="plan" data-part="rhythm">Rhythmus</button><button class="soft" data-act="plan" data-part="backup">Sicherung</button><button class="soft" data-act="coach">Coach-Modus</button>';
   h += '<span class="label">Hilfe</span><button class="soft" data-act="tour">Tutorial starten</button>';
   return h + '<p class="muted small">Version ' + esc(app ? app.versionName() : (window.WEB_VERSION || "1.0")) + (app ? '' : window.claude ? ' · Artifact' : window.WEB_APP ? ' · Web-App' : ' · Browser') + '</p>';
@@ -1513,28 +1569,35 @@ const ACT = {
   freelist: () => go({ view: "free" }),
   libadd: d => go({ view: "form", lib: true, ds: today(), f: Object.assign(newForm(), { kind: d.kind || "kraft" }) }),
   kardiolist: () => go({ view: "kardiolist" }),
-  coach: () => { closePop(); go({ view: "coach" }); },
-  coachnew: () => { const c = { id: uid(), name: "Neuer Plan", days: [{ name: "Tag 1", items: [{ name: "", sets: "", reps: "", kg: "" }] }] }; (st.coach || (st.coach = [])).push(c); save(); go({ view: "coachplan", cid: c.id }); },
-  coachopen: d => go({ view: "coachplan", cid: d.id }),
-  coachdayadd: () => { const c = coachOf(ui.cid); c.days.push({ name: "Tag " + (c.days.length + 1), items: [{ name: "", sets: "", reps: "", kg: "" }] }); save(); render(); },
-  coachdayrm: d => { const undo = snapshot(), c = coachOf(ui.cid); c.days.splice(Number(d.i), 1); save(); render(); toast("Tag gelöscht", undo); },
-  coachitemadd: d => {
-    const c = coachOf(ui.cid), i = Number(d.i); c.days[i].items.push({ name: "", sets: "", reps: "", kg: "" }); save(); render();
-    const f = document.querySelector('[data-ci="' + i + ',' + (c.days[i].items.length - 1) + ',name"]'); if (f) f.focus();
+  coach: () => { closePop(); coach.open = true; if (!(st.coach || []).length) { st.coach = [newCoach()]; save(); } render(); },
+  coachclose: () => { coach.open = false; ui.coachOut = ""; ui.cmsg = ""; render(); },
+  coachrhythm: d => { const c = coachOf(coach.pid); c.rhythm = Number(d.v); if (c.rhythm === 1) coach.w = 0; save(); render(); },
+  coachday: d => { const w = Number(d.w), i = Number(d.d); if (coach.w === w && coach.d === i) coach.d = null; else { coach.w = w; coach.d = i; } render(); },
+  coachsplit: d => { const sp = splitOf(st, d.key); coachAdd({ name: sp.name, color: sp.color, groups: sp.groups.slice(), ex: sp.ids.map(id => ({ name: st.ex[id].name, sets: "", reps: "", kg: "" })) }); },
+  coachex: () => {
+    const f = $("#cexname"), name = f ? f.value.trim() : "", day = cDay(); if (!name || !day) return f && f.focus();
+    const id = Object.keys(st.ex).find(x => okEx(st, x) && st.ex[x].name.toLowerCase() === name.toLowerCase()), ex = id && st.ex[id];
+    const se = coachFreeSes(day, ex && ex.kind === "kardio");
+    se.ex.push(ex && ex.kind === "kardio" ? { name: name, kind: "kardio", min: "" } : { name: name, sets: "", reps: "", kg: "" });
+    if (ex && ex.kind === "kraft" && GROUPS.some(g => g.key === ex.group) && se.groups.indexOf(ex.group) < 0) se.groups.push(ex.group);
+    save(); render(); const n = $("#cexname"); if (n) n.focus();
   },
-  coachitemrm: d => { const c = coachOf(ui.cid); c.days[Number(d.i)].items.splice(Number(d.j), 1); save(); render(); },
-  coachdel: () => { const undo = snapshot(), c = coachOf(ui.cid); st.coach = st.coach.filter(x => x !== c); save(); back(); toast(c.name + " gelöscht", undo); },
+  coachkardio: d => { const day = cDay(); if (!day) return; coachFreeSes(day, true).ex.push({ name: d.name, kind: "kardio", min: "" }); save(); render(); },
+  coachsesrm: d => { const undo = snapshot(), day = cDay(); day.splice(Number(d.s), 1); save(); render(); toast("Session entfernt", undo); },
+  coachexrm: d => { const day = cDay(), se = day[Number(d.s)]; se.ex.splice(Number(d.e), 1); if (!se.ex.length) day.splice(Number(d.s), 1); save(); render(); },
+  coachdel: () => { const undo = snapshot(), c = coachOf(coach.pid); st.coach = st.coach.filter(x => x !== c); coach.pid = null; coach.d = null; save(); render(); toast(c.name + " gelöscht", undo); },
   coachcopy: d => {
-    const c = coachOf(ui.cid), text = d.k === "code" ? coachCode(c) : coachText(c);
-    const fallback = () => { ui.coachOut = text; ui.msg = "Text markiert, bitte selbst kopieren."; render(); const t = $("#coachout"); if (t) { t.focus(); t.select(); } };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { ui.coachOut = ""; ui.msg = ""; render(); toast(d.k === "code" ? "App-Code kopiert" : "Plan als Text kopiert"); }, fallback); else fallback();
+    const c = coachOf(coach.pid), text = d.k === "code" ? coachCode(c) : coachText(c);
+    const fallback = () => { ui.coachOut = text; ui.cmsg = "Text markiert, bitte selbst kopieren."; render(); const t = $("#coachout"); if (t) { t.focus(); t.select(); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { ui.coachOut = ""; ui.cmsg = ""; render(); toast(d.k === "code" ? "App-Code kopiert" : "Plan als Text kopiert"); }, fallback); else fallback();
   },
   coachimport: () => {
     const c = coachParse(($("#coachin") || {}).value);
-    if (!c) { ui.msg = "Das ist kein gültiger App-Code."; return render(); }
-    (st.coach || (st.coach = [])).push(c); ui.msg = ""; save(); go({ view: "coachplan", cid: c.id }); toast(c.name + " eingefügt");
+    if (!c) { ui.cmsg = "Das ist kein gültiger App-Code."; return render(); }
+    (st.coach || (st.coach = [])).push(c); coach.pid = c.id; coach.d = null; ui.cmsg = ""; save(); render(); toast(c.name + " eingefügt");
   },
   uni: () => { const ex = st.ex[ui.id]; ex.uni = !ex.uni; if (!ex.uni) delete ex.uni; save(); render(); },
+  kgopen: () => { popKg = !popKg; refreshPop(); },
   kgstep: d => { st.kgStep = Number(d.v); save(); refreshPop(); render(); },
   clearf: d => { ui.f[d.k] = "0"; render(); },
   sgfold: d => { ui.openSG = ui.openSG || {}; ui.openSG[d.g] = !ui.openSG[d.g]; render(); },
@@ -1765,10 +1828,13 @@ document.addEventListener("input", e => {
   if (el.dataset.field) ui[el.dataset.field] = el.value;
   if (el.dataset.f) ui.f[el.dataset.f] = el.value;
   if (el.id === "backup") ui.backup = el.value;
-  const cp = coachOf(ui.cid);
-  if (cp && el.dataset.cp) { cp.name = el.value; save(); }
-  if (cp && el.dataset.cd != null) { cp.days[Number(el.dataset.cd)].name = el.value; save(); }
-  if (cp && el.dataset.ci) { const k = el.dataset.ci.split(","); cp.days[Number(k[0])].items[Number(k[1])][k[2]] = el.value; save(); }
+  const cp = coach.open && coachOf(coach.pid);
+  if (cp && el.dataset.cname != null) { cp.name = el.value; save(); }
+  if (cp && el.dataset.ce) { const k = el.dataset.ce.split(","), day = cDay(); if (day) { day[Number(k[0])].ex[Number(k[1])][k[2]] = el.value; save(); } }
+  if (el.dataset.cpick != null) {
+    if (el.value === "neu") { const c = newCoach(); (st.coach || (st.coach = [])).push(c); coach.pid = c.id; save(); } else coach.pid = el.value;
+    coach.d = null; render(); return;
+  }
   if (el.dataset.note != null && st.ex[ui.id]) { const t = el.value.trim(); if (t) st.ex[ui.id].note = el.value; else delete st.ex[ui.id].note; save(); }
   if (el.dataset.spname != null && st.splits[ui.key]) { st.splits[ui.key].name = el.value.trim() || "Eigene Session"; save(); }
 });
