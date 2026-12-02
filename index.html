@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.3";window.WEB_CODE=46;window.WEB_NOTES=["Coach-Modus: Name und Plan-Auswahl in einem Feld, der Pfeil daneben wählt einen anderen Plan oder legt einen neuen an"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.4";window.WEB_CODE=47;window.WEB_NOTES=["Session planen, Kraft: statt eines Splits auch eine Muskelgruppe wählen, dann vorhandene Übung antippen oder neue anlegen","Freies Training braucht nur noch einen Namen, keine Muskelgruppe"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -304,7 +304,7 @@ const SPLITS = [
 ];
 const CATS = GROUPS.concat(SPLITS);
 const KARDIO = { key: "kardio", name: "Kardio", color: "#5B9BFF" };
-const FREE = { key: "frei", name: "Freies Training", color: "#FF8A3D" };
+const FREE = { key: "frei", name: "Freies Training", color: "#FF8A3D", muscles: "" };   // Übungen ohne Muskelgruppe haben group "frei" (Ben, 2026-12-02)
 // Farben für eigene Sessions (Ben: mehr Farben, 2026-11-28): erst Pastell, dann kräftiger, jeweils im Farbkreis sortiert. Die ersten acht wie bisher, damit neue Sessions dieselbe Reihenfolge bekommen.
 const OWN_COLORS = ["#F59A9A", "#B8DB8E", "#E7A6E0", "#E8C26E", "#9FC6F5", "#F2C79B", "#C9B8F0", "#A9DCC8",
   "#F2B3C6", "#F0DC8C", "#D6E38C", "#9FD9E2", "#B3B6F2", "#E8796B", "#EE9A55", "#E6C13D",
@@ -450,7 +450,7 @@ const WDL = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag
 const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONS = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"];
 const DASH = ["", "7 5", "2 5", "12 4 2 4"];
-const groupOf = ex => ex.kind === "kardio" ? KARDIO : (CATS.find(g => g.key === ex.group) || GROUPS[0]);
+const groupOf = ex => ex.kind === "kardio" ? KARDIO : ex.group === "frei" ? FREE : (CATS.find(g => g.key === ex.group) || GROUPS[0]);
 const num = v => String(Math.round((Number(v) || 0) * 100) / 100).replace(".", ",");
 const toNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : 0; };
 const fmt = ds => { const d = parse(ds); return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "."; };
@@ -835,7 +835,7 @@ VIEWS.ex = () => {
   const ds = ui.ds, id = ui.id, ex = st.ex[id];
   if (!ex) return head("Übung fehlt") + '<p class="empty">Diese Übung gibt es nicht mehr.</p>';
   const g = groupOf(ex), e = (st.log[ds] || {})[id], last = lastTime(st, id, ds);
-  let html = '<header class="head"><button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button><div class="col"><h1 class="cond h1">' + esc(ex.name) + '</h1><p class="muted small">' + dayTitle(ds) + (ex.sample ? ' · Beispiel' : '') + '</p></div><span class="chip" style="background:' + g.color + '">' + esc(g.name) + '</span></header>' + (ex.kind === "kraft" ? '<p class="trains"><span class="label">Trainiert</span>' + esc(g.muscles) + '</p>' : '') +
+  let html = '<header class="head"><button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button><div class="col"><h1 class="cond h1">' + esc(ex.name) + '</h1><p class="muted small">' + dayTitle(ds) + (ex.sample ? ' · Beispiel' : '') + '</p></div><span class="chip" style="background:' + g.color + '">' + esc(g.name) + '</span></header>' + (ex.kind === "kraft" && g.muscles ? '<p class="trains"><span class="label">Trainiert</span>' + esc(g.muscles) + '</p>' : '') +
     // Notiz zur Übung, gleicher Stil wie „Trainiert“, gilt für alle künftigen Tage (Ben, 2026-12-02)
     '<label class="trains"><span class="label">Notiz</span><textarea class="notein" data-note rows="1" placeholder="Antippen und schreiben" aria-label="Notiz zu ' + esc(ex.name) + '">' + esc(ex.note || "") + '</textarea></label>';
   const side = '<aside class="side" aria-label="Ziel und letztes Mal"><div class="panel"><span class="label">Ziel</span>' + (ex.kind === "kraft"
@@ -892,11 +892,12 @@ VIEWS.form = () => {
   // clear: kleines Kreuz setzt das Feld auf 0 (z. B. Kardio ohne Zeit, Ben 2026-12-02)
   const numField = (key, label, clear) => '<div class="field"><span>' + label + (clear ? '<button class="xs" data-act="clearf" data-k="' + key + '" aria-label="' + label + ' leeren">' + I.x + '</button>' : '') + '</span>' + wheel('<input class="input num" style="font-size:22px" inputmode="decimal" autocomplete="off" data-f="' + key + '" value="' + esc(f[key]) + '" aria-label="' + label + '">', key) + '</div>';
   // Name, Gruppe und Ziel: beim Ändern immer, beim Planen nur unter Freies Training und Kardio (Bens Wunsch)
-  const exFields = () => {
+  const exFields = nameOnly => {
     let h = '<label class="field"><span>Name der Übung</span><input class="input" data-f="name" value="' + esc(f.name) + '" placeholder="' + (f.kind === "kraft" ? 'z. B. Kniebeugen' : 'z. B. Rudergerät') + '" autocomplete="off"></label>';
+    if (nameOnly) return h;   // Freies Training: nur eine Bezeichnung (Ben, 2026-12-02)
     if (f.kind === "kraft") {
       const cat = g => radio("group", g.key, esc(g.name), dot(g.color)), sel = CATS.find(g => g.key === f.group);
-      h += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + '</div></fieldset>';
+      h += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + (edit ? cat(FREE) : "") + '</div></fieldset>';
       if (SPLITS.some(s => s.key === f.group)) h += '<fieldset class="field"><legend>Oder ein Split (alte Einteilung)</legend><div class="choices">' + SPLITS.map(cat).join("") + '</div></fieldset>';
       if (sel) h += '<p class="trains"><span class="label">Trainiert</span>' + esc(sel.muscles) + '</p>';
       return h + '<div class="trio">' + numField("kg", "Ziel Gewicht (kg)") + numField("reps", "Ziel Reps") + numField("sets", "Ziel Sätze") + '</div>';
@@ -933,6 +934,16 @@ VIEWS.form = () => {
     return html + '<div class="sep"></div><span class="label">Andere Kardio-Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
   }
   if (art !== "frei") html += '<fieldset class="field"><legend>Split</legend><div class="choices">' + allSplits().map(sp => radio("pick", sp.key, esc(sp.name), dot(sp.color))).join("") + '</div></fieldset>';
+  // Kraft: statt eines Splits auch eine Muskelgruppe, darin eine vorhandene Übung oder eine neue (Ben, 2026-12-02)
+  if (art === "kraft") html += '<fieldset class="field"><legend>Oder eine Muskelgruppe</legend><div class="choices">' + GROUPS.map(g => radio("mg", g.key, esc(g.name), dot(g.color))).join("") + '</div></fieldset>';
+  if (art === "kraft" && f.mg && !f.pick) {
+    const g = GROUPS.find(x => x.key === f.mg), gi = byGroup(f.mg).filter(avail);
+    if (!f.group || f.group !== f.mg) f.group = f.mg;
+    html += (gi.length ? '<fieldset class="field"><legend>' + esc(g.name) + ': antippen zum Hinzufügen</legend><div class="choices">' + gi.map(chip).join("") + '</div></fieldset>' : '') +
+      '<div class="sep"></div><span class="label">Neue Übung in ' + esc(g.name) + '</span><label class="field"><span>Name der Übung</span><input class="input" data-f="name" value="' + esc(f.name) + '" placeholder="z. B. Kniebeugen" autocomplete="off"></label>' +
+      '<div class="trio">' + numField("kg", "Ziel Gewicht (kg)") + numField("reps", "Ziel Reps") + numField("sets", "Ziel Sätze") + '</div>';
+    return html + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
+  }
   if (!f.pick) return html + msg;
   if (f.pick !== "frei") {
     const sp = splitOf(st, f.pick);
@@ -969,7 +980,7 @@ VIEWS.form = () => {
     if (hidden.length) html += '<div class="subfold"><button class="btn ghost slim fold sub" data-act="gfold" data-g="hidden" aria-expanded="' + open + '"><span class="row" style="gap:8px">Ausgeblendet<span class="muted small">' + hidden.length + '</span></span>' + I.down + '</button>' +
       (open ? '<p class="muted small">Antippen holt den Vorschlag zurück.</p><div class="choices">' + hidden.map(id => '<button class="tab" data-act="unsug" data-id="' + id + '">' + I.plus + esc(st.ex[id].name) + '</button>').join("") + '</div>' : '') + '</div>';
   }
-  return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
+  return html + '<div class="sep"></div><span class="label">Neue Übung</span>' + exFields(true) + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
 };
 
 /* Graphen: rechts steht immer heute, das Raster wandert mit der Zeit nach links. Klein: 3 Monate, Raster ab 100. Groß: 4 Monate, Raster ab 50, mit dem Finger verschiebbar.
@@ -1667,9 +1678,11 @@ const ACT = {
     const f = ui.f, name = f.name.trim();
     const fail = m => { ui.msg = m; render(); toast(m); };   // Meldung auch unten einblenden, die Zeile über dem Knopf übersieht man leicht
     const edit = ui.id, ex = edit ? st.ex[edit] : { kind: f.kind };
-    if (!edit && !ui.lib && f.kind === "kraft" && f.pick !== "frei") {
+    const planFree = !edit && !ui.lib && f.kind === "kraft" && f.pick === "frei", planMg = !edit && !ui.lib && f.kind === "kraft" && !f.pick && f.mg;
+    if (planFree) f.group = "frei"; if (planMg) f.group = f.mg;
+    if (!edit && !ui.lib && f.kind === "kraft" && !planFree && !planMg) {
       const sp = f.pick && splitOf(st, f.pick);
-      if (!sp) return fail("Bitte wähle einen Split oder Freies Training.");
+      if (!sp) return fail("Bitte wähle einen Split oder eine Muskelgruppe.");
       addToDay(ui.ds, "s:" + sp.key, f.scope);
       save(); back(); toast(sp.name + " geplant"); return;
     }
@@ -1870,6 +1883,7 @@ document.addEventListener("change", e => {
     return;
   }
   if (sp && el.dataset.spcolor != null) { sp.color = el.value; save(); render(); return; }
+  if (el.dataset.radio === "pick") ui.f.mg = ""; if (el.dataset.radio === "mg") ui.f.pick = "";
   if (el.dataset.radio) { ui.f[el.dataset.radio] = el.value; ui.msg = ""; render(); const n = document.querySelector('[data-radio="' + el.dataset.radio + '"]:checked'); if (n) n.focus(); }
   if (el.dataset.setting === "rhythm") { st.rhythm = Number(el.value); save(); render(); }
   if (el.dataset.setting === "week") { const m = monday(today()); st.start = el.value === "A" ? m : addDays(m, -7); save(); render(); }
