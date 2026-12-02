@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.1";window.WEB_CODE=44;window.WEB_NOTES=["Session planen: „Freies Training“ ist ein eigener Punkt neben Kraft und Kardio","Wiederholung auch beim Planen aus dem Trainingsplan, Start frühestens heute"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.2";window.WEB_CODE=45;window.WEB_NOTES=["Woche: die Heute-Karte irgendwo antippen öffnet den Tag wie der Wochentag"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -76,6 +76,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .wsess{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:-8px}
 .wsess>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sbox{border-radius:6px;padding:5px 2px;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:11px;line-height:1.05;letter-spacing:.01em;color:#14181f;text-align:center;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
+.tapcard{cursor:pointer}
 .card{background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .segs{display:grid;gap:4px}
 .seg{height:8px;border-radius:2px;background:var(--line)}
@@ -757,13 +758,14 @@ function todayCard(t) {
   const list = dayList(st, t), d = parse(t), lbl = '<span class="label">Heute · ' + WDL[weekday(t)] + ' ' + d.getDate() + '.</span>';
   if (!list.length) {
     const first = !Object.keys(st.ex).length;
-    return '<article class="card">' + lbl + '<h2 class="cond h2">' + (first ? 'Los geht’s' : 'Ruhetag') + '</h2><p class="muted">' +
+    return '<article class="card tapcard" data-act="day" data-ds="' + t + '">' + lbl + '<h2 class="cond h2">' + (first ? 'Los geht’s' : 'Ruhetag') + '</h2><p class="muted">' +
       (first ? 'Plane deine erste Session für heute oder tippe oben auf einen anderen Tag.' : 'Heute steht nichts im Plan.') + '</p>' +
       '<button class="btn" data-act="' + (first ? 'form' : 'day') + '" data-ds="' + t + '">' + (first ? 'Erste Session planen' : 'Tag öffnen') + '</button></article>';
   }
   const log = st.log[t] || {}, done = list.filter(id => entryDone(st.ex[id], log[id])), nextId = list.find(id => !entryDone(st.ex[id], log[id]));
   const segs = list.map(id => '<span class="seg' + (done.indexOf(id) >= 0 ? ' done' : id === nextId ? ' now' : '') + '"></span>').join("");
-  return '<article class="card">' + lbl + '<h2 class="cond h2">' + esc(summary(t)) + '</h2>' +
+  // die ganze Karte antippen wirkt wie der Wochentag (Ben, 2026-12-02); der Knopf darin behält seine Aufgabe
+  return '<article class="card tapcard" data-act="day" data-ds="' + t + '">' + lbl + '<h2 class="cond h2">' + esc(summary(t)) + '</h2>' +
     '<div class="segs" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))" role="img" aria-label="' + done.length + ' von ' + list.length + ' Übungen erledigt">' + segs + '</div>' +
     '<p class="muted small">' + done.length + ' von ' + list.length + ' Übungen erledigt</p>' +
     (nextId ? '<button class="btn" data-act="ex" data-ds="' + t + '" data-id="' + nextId + '">Weiter mit ' + esc(st.ex[nextId].name) + '</button>'
@@ -1546,7 +1548,7 @@ function addToDay(ds, id, scope) {
 
 const ACT = {
   back: () => back(),
-  day: (d, el) => openMid({ view: "day", ds: d.ds }, null, el.classList.contains("tile")),   // Tageskachel: nur auswählen, die Woche bleibt stehen (Bens Wunsch); die Mitte zeigt den Tag beim Hinwischen
+  day: (d, el) => openMid({ view: "day", ds: d.ds }, null, el.classList.contains("tile") || el.classList.contains("tapcard")),   // Tageskachel: nur auswählen, die Woche bleibt stehen (Bens Wunsch); die Mitte zeigt den Tag beim Hinwischen
   ex: (d, el) => { const next = { view: "ex", ds: d.ds || ui.ds, id: d.id }; if (el.closest("#p-week")) openMid(next, { view: "day", ds: next.ds }); else go(next); },
   week: d => { weekOff += Number(d.d); render(); },
   thisweek: () => { weekOff = 0; render(); },
@@ -1826,7 +1828,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
-  if (b && e.detail && b.classList.contains("tile") && Math.abs(deck.scrollLeft - downLeft) > 8) return;   // Kachel nach dem Wischen getroffen: kein Tipp (Trainingsplan verschwand sonst beim Zurückwischen)
+  if (b && e.detail && (b.classList.contains("tile") || b.classList.contains("tapcard")) && Math.abs(deck.scrollLeft - downLeft) > 8) return;   // Kachel nach dem Wischen getroffen: kein Tipp (Trainingsplan verschwand sonst beim Zurückwischen)
   if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset, b);
 });
 document.addEventListener("input", e => {
