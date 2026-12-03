@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.18";window.WEB_CODE=52;window.WEB_NOTES=["Trainingstag: neuer Knopf „Training abschließen“ unter den Übungen, sobald etwas eingetragen ist","Beendet das Training auch, wenn nicht alle Übungen gemacht sind, und zeigt die Abschluss-Ansicht mit dem bewegten Gewicht"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.19";window.WEB_CODE=53;window.WEB_NOTES=["Zusammenfassung: „Pro Übung“ ist jetzt ein klarer Knopf zum Aufklappen","Fertiger Tag: Knopf „Trainings-Zusammenfassung“ öffnet die Übersicht","Detail-Ansicht: jede Übung mit Sätzen, Gewicht und Diagramm „Gewicht pro Satz“; vergleichbar mit einem anderen Tag und einer beliebigen Übung (blassere Strichlinie)","Fortschritt: im Graph einer Muskelgruppe eine andere Gruppe oder Übung drüberlegen; neuer Bereich „Sätze vergleichen“"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -184,7 +184,21 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .switch.uni{font-size:14px;min-height:40px}
 .total{margin:0;font-size:15px;color:var(--muted)}
 .total .num{font-size:30px;color:var(--ink);margin-right:6px}
-.perex summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.perex>summary{list-style:none;cursor:pointer;margin-bottom:6px}
+.perex>summary::-webkit-details-marker{display:none}
+.perex[open]>summary svg{transform:none}
+.sheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.setg{height:auto;aspect-ratio:320/132;font-size:10px;margin-top:4px}
+.dex{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.dexh{margin:0;display:flex;align-items:center;gap:8px;font-weight:600}
+.dexh .num{margin-left:auto;font-weight:500}
+.dsets{list-style:none;margin:0;padding:0}
+.dsets li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;min-height:30px;align-items:center;border-bottom:1px solid var(--line);font-size:15px}
+.cmpsel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.cmpsel .input{height:44px;font-size:15px;padding:0 10px}
+.clegend{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.clegend span{display:flex;align-items:center;gap:8px}
+.clegend svg{width:28px;height:10px}
 .perex .row{min-height:32px;border-bottom:1px solid var(--line)}
 .coachov{max-width:100vw}
 .cpick{position:relative;flex:1;min-width:0}
@@ -720,17 +734,70 @@ function target(ex) {
 }
 // Ganzer Tag erledigt: Fenster mit dem insgesamt bewegten Gewicht, aufklappbar pro Übung (Ben, 2026-12-02)
 const dayDone = ds => { const l = dayList(st, ds), log = st.log[ds] || {}; return l.length > 0 && (!!(st.fin || {})[ds] || l.every(id => entryDone(st.ex[id], log[id]))); };
-function dayTotals(ds) {
+function dayTotals(ds, noFold) {
   const log = st.log[ds] || {}, rows = dayList(st, ds).map(id => { const ex = st.ex[id], e = log[id];
     return ex.kind === "kraft" ? [ex.name, Math.round(volume(e)) + " kg"] : [ex.name, e ? [e.min ? e.min + " min" : "", e.kcal ? e.kcal + " kcal" : ""].filter(Boolean).join(" · ") : ""]; });
   const total = Math.round(dayList(st, ds).reduce((t, id) => t + (st.ex[id].kind === "kraft" ? volume(log[id]) : 0), 0));
-  return '<p class="total"><span class="num">' + total.toLocaleString("de-DE") + ' kg</span> insgesamt bewegt</p><details class="perex"><summary>Pro Übung</summary>' +
-    rows.map(r => '<div class="row" style="justify-content:space-between"><span>' + esc(r[0]) + '</span><span class="num">' + esc(r[1]) + '</span></div>').join("") + '</details>';
+  return '<p class="total"><span class="num">' + total.toLocaleString("de-DE") + ' kg</span> insgesamt bewegt</p>' + (noFold ? '' : '<details class="perex"><summary class="btn ghost slim fold">Pro Übung' + I.down + '</summary>' +
+    rows.map(r => '<div class="row" style="justify-content:space-between"><span>' + esc(r[0]) + '</span><span class="num">' + esc(r[1]) + '</span></div>').join("") + '</details>');
+}
+// Zusammenfassung als Fenster: nach dem letzten Satz, nach „Training abschließen“ und über den Knopf am fertigen Tag (Ben, 2026-12-04)
+let sumState = { ds: "", title: "", detail: false };
+function sumSheet(ds, title) {
+  const old = $(".sheet"), top = old && sumState.ds === ds ? old.scrollTop : 0;
+  sumState.ds = ds; sumState.title = title;
+  sheet('<h2 class="cond h2">' + esc(title) + '</h2><p class="muted small" style="margin:-6px 0 0">' + dayTitle(ds) + '</p>' + dayTotals(ds, sumState.detail) +
+    '<button class="switch" role="switch" aria-checked="' + sumState.detail + '" data-act="sumdetail">Detail-Ansicht<span class="track"><span class="knob"></span></span></button>' +
+    (sumState.detail ? dayDetail(ds) : '') + '<button class="btn" data-act="close">Weiter</button>');
+  if (top) $(".sheet").scrollTop = top;
+}
+// Detail: jede Übung mit ihren Sätzen und einem Diagramm „Gewicht pro Satz“, Kardio mit Dauer und Kalorien
+function dayDetail(ds) {
+  const log = st.log[ds] || {}, de = n => Math.round(n).toLocaleString("de-DE");
+  return dayList(st, ds).filter(id => hasEntry(log[id])).map(id => { const ex = st.ex[id], e = log[id], head = '<p class="dexh">' + dotc(groupOf(ex).color) + esc(ex.name);
+    if (ex.kind !== "kraft") return '<section class="dex">' + head + '</p><p class="muted small" style="margin:0">' + [e.min ? e.min + ' min' : '', e.kcal ? e.kcal + ' kcal' : ''].filter(Boolean).join(" · ") + '</p></section>';
+    const v = setVols(e);
+    return '<section class="dex">' + head + '<span class="num">' + de(volume(e)) + ' kg</span></p><ol class="dsets">' + e.sets.map((x, i) => '<li><span class="muted num">' + (i + 1) + '</span><span class="num">' + num(x.kg) + ' kg × ' + x.reps + (x.uni ? ' <small>je Seite</small>' : '') + '</span><span class="num muted">' + de(v[i]) + ' kg</span></li>').join("") + '</ol>' +
+      cmpBlock("sum:" + ds + ":" + id, { ds: ds, id: id }, true) + '</section>';
+  }).join("") || '<p class="muted">Noch keine Einträge.</p>';
+}
+/* Gewicht pro Satz (kg × Wiederholungen, unilateral doppelt). Vergleich: Linie a durchgezogen, Linie b als blassere Strichlinie
+   in der Farbe ihrer Muskelgruppe, b von einem beliebigen Tag und einer beliebigen Übung (Ben, 2026-12-04). */
+const setVols = e => ((e && e.sets) || []).map(x => (Number(x.kg) || 0) * (Number(x.reps) || 0) * (x.uni ? 2 : 1));
+const setExs = ds => Object.keys(st.log[ds] || {}).filter(id => okEx(st, id) && st.ex[id].kind === "kraft" && setVols(st.log[ds][id]).length);
+const setDays = () => Object.keys(st.log).filter(ds => setExs(ds).length).sort().reverse();
+const dayShort = ds => WD[weekday(ds)] + " " + fmt(ds);
+const niceStep = x => { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+function setChart(lines, label) {
+  const W = 320, H = 132, L = 44, R = 24, T = 10, B = 22, n = Math.max.apply(null, lines.map(l => l.v.length)), max = Math.max.apply(null, [1].concat.apply([1], lines.map(l => l.v)));
+  const step = niceStep(max / 3), top = Math.ceil(max * 1.08 / step) * step, f = x => x.toFixed(1);
+  const X = i => n < 2 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), Y = v => T + (H - T - B) * (1 - v / top);
+  let g = "";
+  for (let v = 0; v <= top + 1e-9; v += step) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text x="' + (L - 6) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + Math.round(v).toLocaleString("de-DE") + '</text>';
+  for (let i = 0; i < n; i++) g += '<text x="' + f(X(i)) + '" y="' + (H - 6) + '" text-anchor="middle">Satz ' + (i + 1) + '</text>';
+  g += lines.map(l => { const o = l.dash ? ';opacity:.55' : '';
+    return '<polyline points="' + l.v.map((v, i) => f(X(i)) + "," + f(Y(v))).join(" ") + '" style="stroke:' + l.color + (l.dash ? ';stroke-dasharray:' + l.dash : '') + o + '"/>' +
+      l.v.map((v, i) => '<circle cx="' + f(X(i)) + '" cy="' + f(Y(v)) + '" r="' + (l.dash ? 3 : 4) + '" style="fill:' + l.color + o + '"><title>Satz ' + (i + 1) + ': ' + Math.round(v).toLocaleString("de-DE") + ' kg</title></circle>').join(""); }).join("");
+  return '<svg class="graph setg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">' + g + '</svg>';
+}
+const cmp = {};
+function cmpBlock(key, a, fixedA) {
+  const c = cmp[key] || (cmp[key] = { a: a, b: { ds: "", id: "" } }); if (fixedA) c.a = a;
+  const ok = p => !!(p.ds && p.id && st.ex[p.id] && setVols((st.log[p.ds] || {})[p.id]).length), days = setDays();
+  const sel = (side, label) => { const p = c[side];
+    return '<div class="cmpsel"><label class="field"><span>' + label + '</span><select class="input" data-cmp="' + key + '" data-side="' + side + '" data-k="ds"><option value="">' + (side === "b" ? 'Kein Vergleich' : 'Tag wählen') + '</option>' +
+      days.map(d => '<option value="' + d + '"' + (d === p.ds ? ' selected' : '') + '>' + dayShort(d) + '</option>').join("") + '</select></label>' +
+      (p.ds ? '<label class="field"><span>Übung</span><select class="input" data-cmp="' + key + '" data-side="' + side + '" data-k="id">' + setExs(p.ds).map(id => '<option value="' + id + '"' + (id === p.id ? ' selected' : '') + '>' + esc(st.ex[id].name) + '</option>').join("") + '</select></label>' : '') + '</div>'; };
+  const line = (p, dash) => ({ v: setVols(st.log[p.ds][p.id]), color: groupOf(st.ex[p.id]).color, dash: dash }), name = p => esc(st.ex[p.id].name) + ' · ' + dayShort(p.ds);
+  const sw = (p, dash) => '<span><svg viewBox="0 0 28 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" style="stroke:' + groupOf(st.ex[p.id]).color + (dash ? ';stroke-dasharray:6 5;opacity:.55' : '') + '"/></svg>' + name(p) + '</span>';
+  const lines = [ok(c.a) && line(c.a, ""), ok(c.b) && line(c.b, "6 5")].filter(Boolean);
+  return (fixedA ? '' : sel("a", "Tag")) + (lines.length ? setChart(lines, "Gewicht pro Satz" + (ok(c.a) ? ", " + st.ex[c.a.id].name : "")) : '<p class="muted nodata">Wähle einen Tag und eine Übung.</p>') +
+    (ok(c.a) && ok(c.b) ? '<div class="clegend">' + sw(c.a, false) + sw(c.b, true) + '</div>' : '') + sel("b", "Vergleichen mit");
 }
 function doneSheet(was, ds) {
   ds = ds || ui.ds;
   if (was || !dayDone(ds)) return;
-  sheet('<h2 class="cond h2">Training geschafft!</h2>' + dayTotals(ds) + '<button class="btn" data-act="close">Weiter</button>');
+  sumSheet(ds, "Training geschafft!");
 }
 const summary = ds => daySessions(st, ds).map(x => x.name).join(" · ");
 function dayTitle(ds) { const d = parse(ds); return WDL[weekday(ds)] + ", " + d.getDate() + ". " + MON[d.getMonth()]; }
@@ -821,7 +888,7 @@ VIEWS.day = () => {
   const done = list.filter(id => entryDone(st.ex[id], log[id])).length;
   const sub = KIND[k] + (list.length ? " · " + done + " von " + list.length + " erledigt" : "") + (planLabel(ds) ? " · " + planLabel(ds) : "") + (st.days[ds] ? " · nur dieser Tag geändert" : "");
   let html = head(dayTitle(ds), sub);
-  if (dayDone(ds)) html += '<article class="card"><span class="label">Training geschafft</span>' + dayTotals(ds) + '</article>';
+  if (dayDone(ds)) html += '<article class="card"><span class="label">Training geschafft</span>' + dayTotals(ds, true) + '<button class="btn" data-act="sumopen" data-ds="' + ds + '">Trainings-Zusammenfassung</button></article>';
   if (!cur) html += '<p class="empty">Ruhetag. Plane eine Session, dann wird daraus ein Trainingstag.</p>';
   else {
     html += '<div class="tabs" role="tablist" aria-label="Sessions">' + ss.map(x => '<button class="tab" role="tab" aria-selected="' + (x.key === cur.key) + '" data-act="sess" data-key="' + x.key + '"><span class="dot" style="background:' + (x.key === cur.key && nearAccent(x.color) ? "#7A6E64" : x.color) + '"></span>' + esc(x.name) + '</button>').join("") + '</div>';
@@ -1044,8 +1111,8 @@ function drawChart(el) {
   const id = "cp" + el.dataset.c;
   const body = c.lines.filter(l => l.pts.length).map(l => {
     const xy = l.pts.map(p => [X(parse(p[0]).getTime()), Y(p[1])]), end = xy[xy.length - 1];
-    return '<polyline points="' + xy.map(q => f(q[0]) + "," + f(q[1])).join(" ") + '" style="stroke:' + l.color + (l.dash ? ';stroke-dasharray:' + l.dash : '') + '"/>' +
-      (big || xy.length === 1 ? '<circle cx="' + f(end[0]) + '" cy="' + f(end[1]) + '" r="' + (big ? 4 : 3) + '" style="fill:' + l.color + '"/>' : '');
+    return '<polyline points="' + xy.map(q => f(q[0]) + "," + f(q[1])).join(" ") + '" style="stroke:' + l.color + (l.dash ? ';stroke-dasharray:' + l.dash : '') + (l.fade ? ';opacity:.55' : '') + '"/>' +
+      (big || xy.length === 1 ? '<circle cx="' + f(end[0]) + '" cy="' + f(end[1]) + '" r="' + (big ? 4 : 3) + '" style="fill:' + l.color + (l.fade ? ';opacity:.55' : '') + '"/>' : '');
   }).join("");
   el.innerHTML = '<svg class="graph" width="' + W + '" height="' + H + '" style="font-size:' + fs + 'px" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + (T - 4) + '" width="' + (pw + R) + '" height="' + (ph + 8) + '"/></clipPath></defs>' +
     g + '<line class="gl" x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/><g clip-path="url(#' + id + ')">' + body + '</g></svg>';
@@ -1105,6 +1172,8 @@ VIEWS.progress = () => {
       return '<button class="grow" data-act="sel" data-key="' + g.key + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + esc(g.name) + '</span><span class="gbox">' + smallGraph(g) + '</span></button>';
     }).join("") + '</div>';
     const any = Object.keys(st.reset || {}).length;
+    const sd = setDays();
+    html += '<article class="card"><h2 class="cond h2">Sätze vergleichen</h2><p class="muted small" style="margin:0">Gewicht pro Satz (kg × Wiederholungen) von zwei Tagen, auch verschiedene Übungen.</p>' + cmpBlock("prog", { ds: sd[0] || "", id: sd[0] ? setExs(sd[0])[0] : "" }) + '</article>';
     return html + '<p class="muted small">Übungen mit Körpergewicht (0 kg) zählen nicht mit.</p>' +
       '<button class="btn ghost" data-act="resetgraph" data-key="alle">Alle Graphen neu starten</button>' +
       (any ? '<button class="btn ghost slim" data-act="unreset" data-key="alle">Ältere Einträge wieder zeigen</button>' : '');
@@ -1119,10 +1188,23 @@ VIEWS.progress = () => {
     lines = ids.map((id, i) => ({ name: st.ex[id].name, pts: series(st, (ex, x) => x === id, volume, resetOf(g.key)), color: i % 2 ? "var(--ink)" : g.color, dash: DASH[Math.floor(i / 2) % DASH.length] })).filter(l => l.pts.length);
     legend = lines.map(l => '<div class="row" style="min-height:40px"><svg viewBox="0 0 28 10" style="width:28px;height:10px" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" style="stroke:' + l.color + (l.dash ? ';stroke-dasharray:' + l.dash : '') + '"/></svg><span class="name">' + esc(l.name) + '</span></div>').join("");
   } else lines = [{ pts: groupSeries(g.key), color: g.color }];
+  // Vergleich: andere Muskelgruppe oder einzelne Übung, blassere Strichlinie in ihrer Farbe (Ben, 2026-12-04)
+  let cmpSel = "";
+  if (g.key !== "kardio") {
+    const cv = (prog.cmp || {})[g.key] || "", kids = Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kraft" && series(st, (ex, x) => x === id, volume).length);
+    const og = all.filter(x => x.key !== "kardio" && x.key !== g.key && groupSeries(x.key).length);
+    let ov = null;
+    if (cv.indexOf("g:") === 0) { const x = all.find(y => y.key === cv.slice(2)); if (x) ov = { name: x.name, pts: groupSeries(x.key), color: x.color }; }
+    else if (cv.indexOf("e:") === 0 && st.ex[cv.slice(2)]) { const ex = st.ex[cv.slice(2)]; ov = { name: ex.name, pts: series(st, (e2, x) => x === cv.slice(2), volume, resetOf(groupOf(ex).key)), color: groupOf(ex).color }; }
+    if (ov && ov.pts.length) { ov.dash = "6 5"; ov.fade = true; lines.push(ov); if (!prog.single) legend = '<div class="row" style="min-height:40px"><svg viewBox="0 0 28 10" style="width:28px;height:10px" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" style="stroke:' + g.color + '"/></svg><span class="name">' + esc(g.name) + '</span></div>'; legend += '<div class="row" style="min-height:40px"><svg viewBox="0 0 28 10" style="width:28px;height:10px" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" style="stroke:' + ov.color + ';stroke-dasharray:6 5;opacity:.55"/></svg><span class="name">' + esc(ov.name) + ' (Vergleich)</span></div>'; }
+    cmpSel = '<label class="field"><span>Vergleichen mit</span><select class="input" data-pcmp="' + g.key + '"><option value="">Kein Vergleich</option>' +
+      (og.length ? '<optgroup label="Muskelgruppen">' + og.map(x => '<option value="g:' + x.key + '"' + (cv === "g:" + x.key ? ' selected' : '') + '>' + esc(x.name) + '</option>').join("") + '</optgroup>' : '') +
+      all.filter(x => x.key !== "kardio").map(x => { const ids = kids.filter(id => groupOf(st.ex[id]).key === x.key); return ids.length ? '<optgroup label="' + esc(x.name) + '">' + ids.map(id => '<option value="e:' + id + '"' + (cv === "e:" + id ? ' selected' : '') + '>' + esc(st.ex[id].name) + '</option>').join("") + '</optgroup>' : ''; }).join("") + '</select></label>';
+  }
   if (!plot) plot = graph(lines, { big: true, base: VOL, id: g.key, label: "Verlauf " + g.name });
   html += '<article class="card"><div class="row" style="justify-content:space-between"><h2 class="cond h2">' + esc(g.name) + '</h2>' +
     (g.key !== "kardio" ? '<button class="switch" role="switch" aria-checked="' + !!prog.single + '" data-act="single">Übungen einzeln<span class="track"><span class="knob"></span></span></button>' : '') + '</div>' +
-    plot + '<button class="btn ghost slim" data-act="panhome"' + (Object.keys(prog.pan).some(k => prog.pan[k].d || prog.pan[k].v) ? '' : ' hidden') + '>Zurück zu heute</button>' + (legend ? '<div>' + legend + '</div>' : '') + '</article>';
+    plot + '<button class="btn ghost slim" data-act="panhome"' + (Object.keys(prog.pan).some(k => prog.pan[k].d || prog.pan[k].v) ? '' : ' hidden') + '>Zurück zu heute</button>' + (legend ? '<div>' + legend + '</div>' : '') + cmpSel + '</article>';
   const from = resetOf(g.key);
   return html + '<p class="muted small">Graph mit dem Finger verschieben, um ältere Stände zu sehen.' + (g.key === "kardio" ? '' : ' Übungen mit Körpergewicht (0 kg) zählen nicht mit.') + '</p>' +
     (from ? '<p class="muted small">Neu gestartet am ' + fmt(from) + '. Ältere Einträge sind ausgeblendet, nicht gelöscht.</p><button class="btn ghost slim" data-act="unreset" data-key="' + g.key + '">Ältere Einträge wieder zeigen</button>' : '') +
@@ -1831,6 +1913,8 @@ const ACT = {
     if (i >= 0) arr.splice(i, 1);
     save(); render(); toast(name + " aus dem Plan genommen", undo);
   },
+  sumopen: d => sumSheet(d.ds, "Trainings-Zusammenfassung"),
+  sumdetail: () => { sumState.detail = !sumState.detail; sumSheet(sumState.ds, sumState.title); },
   dayfin: () => { const undo = snapshot(), ds = ui.ds; (st.fin || (st.fin = {}))[ds] = true; save(); render(); toast("Training abgeschlossen", undo); doneSheet(false, ds); },
   finish: () => {
     const ds = ui.ds, id = ui.id, e = (st.log[ds] || {})[id];
@@ -1953,6 +2037,13 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.dataset.cmp) {
+    const c = cmp[el.dataset.cmp], p = c[el.dataset.side]; p[el.dataset.k] = el.value;
+    if (el.dataset.k === "ds") { const ids = setExs(p.ds), want = el.dataset.side === "b" ? c.a.id : p.id; p.id = ids.indexOf(want) >= 0 ? want : ids[0] || ""; }   // dieselbe Übung vorauswählen, wenn es sie an dem Tag gibt
+    if (el.closest(".sheet")) sumSheet(sumState.ds, sumState.title); else render();
+    return;
+  }
+  if (el.dataset.pcmp) { (prog.cmp || (prog.cmp = {}))[el.dataset.pcmp] = el.value; render(); return; }
   if (el.dataset.rm != null) {
     if (el.dataset.rm === "on") { rm.on = el.checked; if (rm.on && app && app.askNotify) app.askNotify(); refreshPop(); }
     else rm.times[+el.dataset.rm] = el.value;
