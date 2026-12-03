@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.15.5";window.WEB_CODE=48;window.WEB_NOTES=["Heute-Karte antippen öffnet den heutigen Tag in der Mitte und wischt automatisch dorthin"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.16";window.WEB_CODE=49;window.WEB_NOTES=["Coach-Modus: neue Session anlegen und jede Session auf einer eigenen Seite bearbeiten","Übungen aus deiner Liste nach Muskelgruppe, Freies Training und Kardio wählen oder neue anlegen","Session antippen: „In meinen Trainingsplan übernehmen“ stellt sie unter Splits bearbeiten bereit"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -201,6 +201,10 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .cpanel{gap:10px}
 .cses{display:flex;flex-direction:column;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .cses:last-child{border-bottom:none}
+.cbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;background:none;border:none;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cbtn>.row{gap:8px;min-height:40px}
+.cbtn svg{width:18px;height:18px;flex-shrink:0;color:var(--muted)}
+.cbtn .cl{padding-left:20px}
 .cses .crow{border-bottom:none;padding-bottom:4px}
 .cadd{gap:8px}
 /* eine Übung: oben Name und Kreuz, darunter Sätze, Wdh, kg */
@@ -561,7 +565,7 @@ window.appBack = () => {
   if ($(".sheet-wrap")) { closeSheet(); return true; }
   if ($(".pop")) { closePop(); return true; }
   if (tourAt >= 0) { tour(-1); return true; }
-  if (coach.open) { ACT.coachclose(); return true; }
+  if (coach.open) { if (coach.s != null) ACT.coachsesback(); else ACT.coachclose(); return true; }
   if (prog.all) { ACT.allclose(); return true; }
   if (stack.length) { back(); return true; }
   if (swipes() && current() !== 0) { show(0); return true; }
@@ -1160,15 +1164,16 @@ VIEWS.splits = () => {
     row("freelist", "", FREE.color, FREE.name, "Kraftübungen anlegen, ändern, löschen") + row("kardiolist", "", KARDIO.color, KARDIO.name, "Kardio-Übungen anlegen, ändern, löschen") + '</div>' +
     '<button class="btn ghost" data-act="newsplit">' + I.plus + 'Eigene Session erstellen</button>';
 };
+const colorField = (cur, a) => '<fieldset class="field"><legend>Farbe</legend><div class="choices">' + OWN_COLORS.map(c => '<label class="choice"><input type="radio" name="' + a + '" value="' + c + '" data-' + a + ' aria-label="Farbe ' + c + '"' + (cur === c ? ' checked' : '') + '><span><span class="dot" style="background:' + c + ';width:20px;height:20px;border-radius:5px"></span></span></label>').join("") +
+  // dazu jede beliebige Farbe über den Farbwähler des Handys
+  '<label class="choice pick' + (OWN_COLORS.indexOf(cur) < 0 ? ' on' : '') + '"><input type="color" data-' + a + ' value="' + esc(cur) + '" aria-label="Eigene Farbe wählen"><span>' + (OWN_COLORS.indexOf(cur) < 0 ? '<span class="dot" style="background:' + cur + ';width:20px;height:20px;border-radius:5px"></span>' : I.plus) + 'Eigene</span></label>' + '</div></fieldset>';
 VIEWS.split = () => {
   const sp = splitOf(st, ui.key);
   if (!sp) return head("Session fehlt") + '<p class="empty">Diese Session gibt es nicht mehr.</p>';
   const d = st.splits[sp.key], box = (attr, on, text) => '<label class="choice"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '><span>' + text + '</span></label>';
   let html = head(sp.name, "Übungen an- und abwählen, Reihenfolge ziehen");
   if (sp.own) html += '<label class="field"><span>Name</span><input class="input" data-spname value="' + esc(sp.name) + '" autocomplete="off"></label>' +
-    '<fieldset class="field"><legend>Farbe</legend><div class="choices">' + OWN_COLORS.map(c => '<label class="choice"><input type="radio" name="spcolor" value="' + c + '" data-spcolor aria-label="Farbe ' + c + '"' + (sp.color === c ? ' checked' : '') + '><span><span class="dot" style="background:' + c + ';width:20px;height:20px;border-radius:5px"></span></span></label>').join("") +
-      // dazu jede beliebige Farbe über den Farbwähler des Handys
-      '<label class="choice pick' + (OWN_COLORS.indexOf(sp.color) < 0 ? ' on' : '') + '"><input type="color" data-spcolor value="' + esc(sp.color) + '" aria-label="Eigene Farbe wählen"><span>' + (OWN_COLORS.indexOf(sp.color) < 0 ? '<span class="dot" style="background:' + sp.color + ';width:20px;height:20px;border-radius:5px"></span>' : I.plus) + 'Eigene</span></label>' + '</div></fieldset>';
+    colorField(sp.color, "spcolor");
   html += '<section class="field" aria-label="Reihenfolge"><span class="label">Reihenfolge</span>' +
     // feste Höhe (halber Bildschirm), scrollt in sich: An- und Abwählen weiter unten verschiebt die Seite nicht mehr (Ben, 2026-11-28)
     '<div class="orderbox">' + (sp.ids.length
@@ -1307,7 +1312,7 @@ document.addEventListener("keydown", e => {
 /* Coach-Modus (Ben, 2026-12-02, zweite Fassung): Vollbild über allem, Kreuz oben zum Verlassen. Ein Plan hat einen Rhythmus (A/A jede Woche gleich, A/B im Wechsel)
    und eine Woche bzw. Woche A und B. Tag antippen: oben der Überblick (Sessions, Muskelgruppen, Übungen, Ziele nach Bedarf), darunter Session hinzufügen.
    Pläne landen nie in der eigenen Woche; kopieren als Text oder als App-Code. */
-const coach = { open: false, pid: null, w: 0, d: null };
+const coach = { open: false, pid: null, w: 0, d: null, s: null };
 const coachOf = id => (st.coach || []).find(c => c.id === id);
 const week7 = () => [[], [], [], [], [], [], []];
 const newCoach = () => ({ id: uid(), name: "Neuer Plan", rhythm: 1, weeks: [week7(), week7()] });
@@ -1336,11 +1341,39 @@ function coachParse(t) {
   } catch (e) { return null; }
 }
 const cDay = () => { const c = coachOf(coach.pid); return c && coach.d != null ? c.weeks[coach.w][coach.d] : null; };
+const cSes = () => { const day = cDay(); return day && coach.s != null ? day[coach.s] || null : null; };
+const exByName = (n, kardio) => Object.keys(st.ex).find(id => okEx(st, id) && (st.ex[id].kind === "kardio") === !!kardio && st.ex[id].name.toLowerCase() === n.trim().toLowerCase());
+// Muskelgruppen der Session aus ihren Übungen (in der Reihenfolge der Gruppen)
+const cGroups = se => GROUPS.map(g => g.key).filter(k => se.ex.some(e => { const id = !e.kind && exByName(e.name); return id && st.ex[id].group === k; }));
+const cRow = (si, e, ei) => '<div class="crow"><input class="input" data-ce="' + si + ',' + ei + ',name" value="' + esc(e.name) + '" aria-label="Übung" autocomplete="off">' +
+  (e.kind === "kardio" ? [["min", "min", "Dauer in Minuten"]] : [["sets", "Sätze", "Sätze"], ["reps", "Wdh", "Wiederholungen"], ["kg", "kg", "Gewicht in kg"]]).map(k => '<label class="cin"><input class="input num" inputmode="decimal" data-ce="' + si + ',' + ei + ',' + k[0] + '" value="' + esc(e[k[0]] || "") + '" placeholder="–" aria-label="' + k[2] + '"><span aria-hidden="true">' + k[1] + '</span></label>').join("") +
+  '<button class="icon" data-act="coachexrm" data-s="' + si + '" data-e="' + ei + '" aria-label="' + esc(e.name) + ' entfernen">' + I.x + '</button></div>';
+// Session bearbeiten: eigene Seite im Coach-Modus wie „Split bearbeiten“ (Ben, 2026-12-03)
+function coachSesView(c, se) {
+  const ab = c.rhythm === 2, si = coach.s, has = (n, k) => se.ex.some(e => !e.kind === !k && e.name.toLowerCase() === n.toLowerCase());
+  let h = '<header class="head"><button class="icon" data-act="coachsesback" aria-label="Zurück zum Tag">' + I.back + '</button><div class="col"><h1 class="cond h1" data-csh>' + esc(se.name) + '</h1><p class="muted small">' + WDL[coach.d] + (ab ? " · Woche " + "AB"[coach.w] : "") + ' · ' + esc(c.name) + '</p></div><button class="icon" data-act="coachclose" aria-label="Coach-Modus verlassen">' + I.x + '</button></header>';
+  h += '<label class="field"><span>Name</span><input class="input" data-csname value="' + esc(se.name) + '" autocomplete="off"></label>';
+  h += '<section class="field" aria-label="Übungen"><span class="label">Übungen</span>' + (se.ex.length ? se.ex.map((e, ei) => cRow(si, e, ei)).join("") : '<p class="muted small">Noch keine Übung. Wähle unten aus deinen Übungen oder lege eine neue an.</p>') + '</section>';
+  // alle gespeicherten Übungen nach Muskelgruppe, dann Freies Training und Kardio; je Gruppe aufklappbar
+  const box = (n, k) => '<label class="choice"><input type="checkbox" data-cpick="' + esc(n) + '"' + (k ? ' data-k="1"' : '') + (has(n, k) ? ' checked' : '') + '><span>' + esc(n) + '</span></label>';
+  const uniq = ids => ids.map(id => st.ex[id].name).filter((n, i, a) => a.indexOf(n) === i);
+  const kNames = KARDIO_PRESETS.concat(uniq(Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kardio"))).filter((n, i, a) => a.indexOf(n) === i);
+  const folds = GROUPS.map(g => [g, uniq(byGroup(g.key))]).concat([[FREE, uniq(Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kraft" && st.ex[id].group === "frei"))], [KARDIO, kNames]]);
+  h += '<span class="label">Aus deinen Übungen</span>' + folds.map(x => { const g = x[0], k = g === KARDIO, open = !!(ui.openCG || {})[g.key], on = x[1].filter(n => has(n, k)).length;
+    return '<button class="btn ghost slim fold sub" data-act="cgfold" data-g="' + g.key + '" aria-expanded="' + open + '"><span class="row" style="gap:8px">' + dotc(g.color) + esc(g.name) + '<span class="muted small">' + on + ' von ' + x[1].length + '</span></span>' + I.down + '</button>' +
+      (open ? '<div class="choices">' + x[1].map(n => box(n, k)).join("") + (k ? '' : '<button class="tab" data-act="coachownex" data-g="' + g.key + '">' + I.plus + 'Neue Übung</button>') + '</div>' : ''); }).join("");
+  const taken = se.taken && st.splits[se.taken];
+  // Farbe seltener geändert: unten, damit die Übungen oben stehen
+  return h + colorField(se.color, "cscolor") + '<div class="sep"></div><button class="btn" data-act="coachtake">' + (taken ? 'In meinem Trainingsplan aktualisieren' : 'In meinen Trainingsplan übernehmen') + '</button><p class="muted small">' + (taken ? 'Steht schon unter „Splits bearbeiten“. Aktualisieren übernimmt Name, Farbe und Übungen.' : 'Danach steht die Session auch unter „Splits bearbeiten“ und beim Planen zur Auswahl.') + '</p>' +
+    '<button class="btn ghost slim" data-act="coachsesrm" data-s="' + si + '">Session aus diesem Tag entfernen</button>';
+}
 function coachView() {
   const list = (st.coach || []).map(coachFix), c = coachOf(coach.pid) || list[0];
   if (c) coach.pid = c.id;
   let h = '<header class="head"><div class="col"><h1 class="cond h1">Coach-Modus</h1><p class="muted small">Pläne zum Weitergeben, sie landen nicht in deiner Woche</p></div><button class="icon" data-act="coachclose" aria-label="Coach-Modus verlassen">' + I.x + '</button></header>';
   if (!c) return h + '<button class="btn" data-act="coachpick" data-id="neu">' + I.plus + 'Neuer Plan</button>' + coachImport();
+  const se = cSes(); if (se) return coachSesView(c, se);
+  coach.s = null;
   const ab = c.rhythm === 2;
   // ein Feld: Name tippen zum Umbenennen, Pfeil daneben wählt einen anderen Plan oder legt einen neuen an (Ben, 2026-12-02)
   h += '<div class="row" style="gap:8px"><div class="cpick"><input class="input" data-cname value="' + esc(c.name) + '" aria-label="Name des Plans" autocomplete="off"><button class="cpickbtn" data-act="coachmenu" aria-expanded="' + !!coach.menu + '" aria-label="Anderen Plan wählen oder neuen anlegen">' + I.down + '</button></div><div class="segctl" style="grid-template-columns:1fr 1fr;flex-shrink:0;width:132px" role="group" aria-label="Rhythmus">' +
@@ -1353,15 +1386,14 @@ function coachView() {
   const day = cDay();
   if (day) {
     h += '<section class="card cpanel" aria-label="Tag"><span class="label">' + WDL[coach.d] + (ab ? " · Woche " + "AB"[coach.w] : "") + '</span>' +
-      (day.length ? day.map((x, si) => '<div class="cses"><div class="row" style="gap:8px"><span class="dot" style="background:' + x.color + ';width:12px;height:12px"></span><span class="name" style="flex:1">' + esc(x.name) + '</span><button class="icon" style="width:40px;height:40px;background:transparent;color:var(--muted)" data-act="coachsesrm" data-s="' + si + '" aria-label="' + esc(x.name) + ' entfernen">' + I.x + '</button></div>' +
-        (x.groups.length ? '<p class="muted small">' + esc(groupNames(x.groups)) + '</p>' : '') +
-        x.ex.map((e, ei) => '<div class="crow"><input class="input" data-ce="' + si + ',' + ei + ',name" value="' + esc(e.name) + '" aria-label="Übung" autocomplete="off">' +
-          (e.kind === "kardio" ? [["min", "min", "Dauer in Minuten"]] : [["sets", "Sätze", "Sätze"], ["reps", "Wdh", "Wiederholungen"], ["kg", "kg", "Gewicht in kg"]]).map(k => '<label class="cin"><input class="input num" inputmode="decimal" data-ce="' + si + ',' + ei + ',' + k[0] + '" value="' + esc(e[k[0]] || "") + '" placeholder="–" aria-label="' + k[2] + '"><span aria-hidden="true">' + k[1] + '</span></label>').join("") +
-          '<button class="icon" data-act="coachexrm" data-s="' + si + '" data-e="' + ei + '" aria-label="' + esc(e.name) + ' entfernen">' + I.x + '</button></div>').join("") + '</div>').join("")
+      (day.length ? day.map((x, si) => '<div class="cses"><div class="row" style="gap:4px;align-items:flex-start"><button class="cbtn" data-act="coachses" data-s="' + si + '" aria-label="' + esc(x.name) + ' bearbeiten"><span class="row"><span class="dot" style="background:' + x.color + ';width:12px;height:12px"></span><span class="name" style="flex:1">' + esc(x.name) + '</span><span class="muted small">Bearbeiten</span>' + I.next + '</span>' +
+        (x.groups.length ? '<span class="muted small cl">' + esc(groupNames(x.groups)) + '</span>' : '') +
+        (x.ex.length ? x.ex.map(e => '<span class="small cl">' + esc(e.name) + (cTarget(e) ? '<span class="muted"> · ' + esc(cTarget(e)) + '</span>' : '') + '</span>').join("") : '<span class="muted small cl">Noch keine Übung</span>') +
+        '</button><button class="icon" style="width:40px;height:40px;background:transparent;color:var(--muted)" data-act="coachsesrm" data-s="' + si + '" aria-label="' + esc(x.name) + ' entfernen">' + I.x + '</button></div></div>').join("")
         : '<p class="muted small">Noch nichts geplant.</p>') + '</section>';
     // Session hinzufügen: Splits, freie Übung, Kardio
     const names = Object.keys(st.ex).filter(id => okEx(st, id) && !st.ex[id].sample).map(id => st.ex[id].name).filter((n, i, a) => a.indexOf(n) === i).sort((x, y) => x.localeCompare(y));
-    h += '<section class="field cadd" aria-label="Session hinzufügen"><span class="label">Hinzufügen</span><div class="choices">' + allSplits().map(sp => '<button class="tab" data-act="coachsplit" data-key="' + sp.key + '">' + dotc(sp.color) + esc(sp.name) + '</button>').join("") + '</div>' +
+    h += '<section class="field cadd" aria-label="Session hinzufügen"><span class="label">Hinzufügen</span><div class="choices"><button class="tab" data-act="coachnew">' + I.plus + 'Neue Session</button>' + allSplits().map(sp => '<button class="tab" data-act="coachsplit" data-key="' + sp.key + '">' + dotc(sp.color) + esc(sp.name) + '</button>').join("") + '</div>' +
       '<datalist id="exnames">' + names.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist>' +
       '<div class="row"><input class="input" id="cexname" list="exnames" placeholder="Einzelne Übung, z. B. Seitheben" autocomplete="off"><button class="btn slim" style="width:auto" data-act="coachex">' + I.plus + '</button></div>' +
       '<div class="choices">' + KARDIO_PRESETS.map(n => '<button class="tab" data-act="coachkardio" data-name="' + n + '">' + dotc(KARDIO.color) + n + '</button>').join("") + '</div></section>';
@@ -1599,10 +1631,40 @@ const ACT = {
   kardiolist: () => go({ view: "kardiolist" }),
   coach: () => { closePop(); coach.open = true; if (!(st.coach || []).length) { st.coach = [newCoach()]; save(); } render(); },
   coachmenu: () => { coach.menu = !coach.menu; render(); },
-  coachpick: d => { if (d.id === "neu") { const c = newCoach(); (st.coach || (st.coach = [])).push(c); coach.pid = c.id; save(); } else coach.pid = d.id; coach.menu = false; coach.d = null; render(); if (d.id === "neu") { const f = $(".coachov [data-cname]"); if (f) { f.focus(); f.select(); } } },
-  coachclose: () => { coach.open = false; ui.coachOut = ""; ui.cmsg = ""; render(); },
+  coachpick: d => { if (d.id === "neu") { const c = newCoach(); (st.coach || (st.coach = [])).push(c); coach.pid = c.id; save(); } else coach.pid = d.id; coach.menu = false; coach.d = null; coach.s = null; render(); if (d.id === "neu") { const f = $(".coachov [data-cname]"); if (f) { f.focus(); f.select(); } } },
+  coachses: d => { coach.s = Number(d.s); render(); $(".coachov").scrollTop = 0; },
+  coachsesback: () => { coach.s = null; render(); },
+  coachnew: () => { const day = cDay(); if (!day) return; day.push({ name: "Neue Session", color: OWN_COLORS[day.length % OWN_COLORS.length], groups: [], ex: [] }); save(); ACT.coachses({ s: day.length - 1 }); const f = $(".coachov [data-csname]"); if (f) { f.focus(); f.select(); } },
+  cgfold: d => { ui.openCG = ui.openCG || {}; ui.openCG[d.g] = !ui.openCG[d.g]; render(); },
+  coachownex: d => {
+    sheet('<h2 class="cond h2">Neue Übung</h2><p class="muted">' + esc((CATS.find(g => g.key === d.g) || FREE).name) + '</p><label class="field"><span>Name der Übung</span><input class="input" id="ownname" autocomplete="off"></label>' +
+      '<button class="btn" data-act="coachsaveown" data-g="' + d.g + '">Hinzufügen</button><button class="btn ghost" data-act="close">Abbrechen</button>');
+    $("#ownname").focus();
+  },
+  coachsaveown: d => {   // landet auch in deinen Übungen (Muskelgruppe oder Freies Training)
+    const name = $("#ownname").value.trim(), se = cSes();
+    if (!name) { $("#ownname").focus(); return toast("Bitte gib der Übung einen Namen."); }
+    let id = exByName(name);
+    if (!id) { id = uid(); st.ex[id] = { name: name, kind: "kraft", group: d.g, kg: 0, reps: 10, sets: 3 }; }
+    if (st.cat[d.g] && st.cat[d.g].indexOf(id) < 0) st.cat[d.g].push(id);
+    if (se && !se.ex.some(e => !e.kind && e.name.toLowerCase() === name.toLowerCase())) { se.ex.push({ name: st.ex[id].name, sets: "", reps: "", kg: "" }); se.groups = cGroups(se); }
+    save(); closeSheet(); render(); toast(name + " hinzugefügt");
+  },
+  coachtake: () => {   // Session als eigenen Split übernehmen; Kardio gehört nicht in Splits
+    const se = cSes(); if (!se) return;
+    const ids = []; let skip = 0;
+    se.ex.forEach(e => { const n = e.name.trim(); if (!n) return; if (e.kind === "kardio") { skip++; return; }
+      let id = exByName(n);
+      if (!id) { id = uid(); st.ex[id] = { name: n, kind: "kraft", group: "frei", kg: num(e.kg || 0), reps: Number(e.reps) || 10, sets: Number(e.sets) || 3 }; }
+      if (ids.indexOf(id) < 0) ids.push(id); });
+    const old = se.taken && st.splits[se.taken], key = old ? se.taken : "e" + uid();
+    st.splits[key] = { name: se.name.trim() || "Eigene Session", color: se.color, groups: cGroups(se), ids: ids, own: true };
+    se.taken = key; save(); render();
+    toast(se.name + (old ? " aktualisiert" : " steht jetzt unter Splits bearbeiten") + (skip ? ", Kardio bleibt draußen" : ""));
+  },
+  coachclose: () => { coach.open = false; coach.s = null; ui.coachOut = ""; ui.cmsg = ""; render(); },
   coachrhythm: d => { const c = coachOf(coach.pid); c.rhythm = Number(d.v); if (c.rhythm === 1) coach.w = 0; save(); render(); },
-  coachday: d => { const w = Number(d.w), i = Number(d.d); if (coach.w === w && coach.d === i) coach.d = null; else { coach.w = w; coach.d = i; } render(); },
+  coachday: d => { const w = Number(d.w), i = Number(d.d); if (coach.w === w && coach.d === i) coach.d = null; else { coach.w = w; coach.d = i; } coach.s = null; render(); },
   coachsplit: d => { const sp = splitOf(st, d.key); coachAdd({ name: sp.name, color: sp.color, groups: sp.groups.slice(), ex: sp.ids.map(id => ({ name: st.ex[id].name, sets: "", reps: "", kg: "" })) }); },
   coachex: () => {
     const f = $("#cexname"), name = f ? f.value.trim() : "", day = cDay(); if (!name || !day) return f && f.focus();
@@ -1613,8 +1675,8 @@ const ACT = {
     save(); render(); const n = $("#cexname"); if (n) n.focus();
   },
   coachkardio: d => { const day = cDay(); if (!day) return; coachFreeSes(day, true).ex.push({ name: d.name, kind: "kardio", min: "" }); save(); render(); },
-  coachsesrm: d => { const undo = snapshot(), day = cDay(); day.splice(Number(d.s), 1); save(); render(); toast("Session entfernt", undo); },
-  coachexrm: d => { const day = cDay(), se = day[Number(d.s)]; se.ex.splice(Number(d.e), 1); if (!se.ex.length) day.splice(Number(d.s), 1); save(); render(); },
+  coachsesrm: d => { const undo = snapshot(), day = cDay(); day.splice(Number(d.s), 1); coach.s = null; save(); render(); toast("Session entfernt", undo); },
+  coachexrm: d => { const day = cDay(), se = day[Number(d.s)]; se.ex.splice(Number(d.e), 1); if (coach.s != null) se.groups = cGroups(se); else if (!se.ex.length) day.splice(Number(d.s), 1); save(); render(); },
   coachdel: () => { const undo = snapshot(), c = coachOf(coach.pid); st.coach = st.coach.filter(x => x !== c); coach.pid = null; coach.d = null; save(); render(); toast(c.name + " gelöscht", undo); },
   coachcopy: d => {
     const c = coachOf(coach.pid), text = d.k === "code" ? coachCode(c) : coachText(c);
@@ -1862,6 +1924,7 @@ document.addEventListener("input", e => {
   if (el.id === "backup") ui.backup = el.value;
   const cp = coach.open && coachOf(coach.pid);
   if (cp && el.dataset.cname != null) { cp.name = el.value; save(); }
+  if (cp && el.dataset.csname != null && cSes()) { cSes().name = el.value; save(); const t = $(".coachov [data-csh]"); if (t) t.textContent = el.value; }
   if (cp && el.dataset.ce) { const k = el.dataset.ce.split(","), day = cDay(); if (day) { day[Number(k[0])].ex[Number(k[1])][k[2]] = el.value; save(); } }
   if (el.dataset.note != null && st.ex[ui.id]) { const t = el.value.trim(); if (t) st.ex[ui.id].note = el.value; else delete st.ex[ui.id].note; save(); }
   if (el.dataset.spname != null && st.splits[ui.key]) { st.splits[ui.key].name = el.value.trim() || "Eigene Session"; save(); }
@@ -1881,6 +1944,13 @@ document.addEventListener("change", e => {
     save(); render();
     const ob = $("#p-mid .orderbox"); if (ob && el.checked) ob.scrollTop = ob.scrollHeight;   // neue Übung steht unten: in der Liste hinscrollen, die Seite bleibt stehen
     return;
+  }
+  if (coach.open && cSes() && el.dataset.cscolor != null) { cSes().color = el.value; save(); render(); return; }
+  if (coach.open && cSes() && el.dataset.cpick != null) {
+    const se = cSes(), n = el.dataset.cpick, k = !!el.dataset.k, i = se.ex.findIndex(e => !e.kind === !k && e.name.toLowerCase() === n.toLowerCase());
+    if (el.checked && i < 0) se.ex.push(k ? { name: n, kind: "kardio", min: "" } : { name: n, sets: "", reps: "", kg: "" });
+    if (!el.checked && i >= 0) se.ex.splice(i, 1);
+    se.groups = cGroups(se); save(); render(); return;
   }
   if (sp && el.dataset.spcolor != null) { sp.color = el.value; save(); render(); return; }
   if (el.dataset.radio === "pick") ui.f.mg = ""; if (el.dataset.radio === "mg") ui.f.pick = "";
