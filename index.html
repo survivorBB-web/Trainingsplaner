@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.16";window.WEB_CODE=49;window.WEB_NOTES=["Coach-Modus: neue Session anlegen und jede Session auf einer eigenen Seite bearbeiten","Übungen aus deiner Liste nach Muskelgruppe, Freies Training und Kardio wählen oder neue anlegen","Session antippen: „In meinen Trainingsplan übernehmen“ stellt sie unter Splits bearbeiten bereit"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.16.1";window.WEB_CODE=50;window.WEB_NOTES=["Coach-Modus: „In meinen Trainingsplan übernehmen“ nimmt jetzt auch Kardio mit, die Session kommt nur zu den Splits, nicht in die Woche","Split bearbeiten: enthält ein Split Kardio, lässt es sich dort an- und abwählen"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -1187,6 +1187,9 @@ VIEWS.split = () => {
     return '<button class="btn ghost slim fold sub" data-act="sgfold" data-g="' + gk + '" aria-expanded="' + open + '"><span class="row" style="gap:8px">' + dotc(g.color) + esc(g.name) + '<span class="muted small">' + on + ' von ' + all.length + '</span></span>' + I.down + '</button>' +
       (open ? '<div class="choices">' + all.map(id => box('data-pick="' + id + '"', d.ids.indexOf(id) >= 0, esc(st.ex[id].name))).join("") +
       '<button class="tab" data-act="ownex" data-g="' + gk + '">' + I.plus + 'Eigene Übung</button></div>' : ''); }).join("");
+  if (d.ids.some(id => st.ex[id] && st.ex[id].kind === "kardio")) { const all = Object.keys(st.ex).filter(id => okEx(st, id) && st.ex[id].kind === "kardio" && !st.ex[id].sample || d.ids.indexOf(id) >= 0), open = !!(ui.openSG || {}).kardio;
+    html += '<button class="btn ghost slim fold sub" data-act="sgfold" data-g="kardio" aria-expanded="' + open + '"><span class="row" style="gap:8px">' + dotc(KARDIO.color) + 'Kardio<span class="muted small">' + all.filter(id => d.ids.indexOf(id) >= 0).length + ' von ' + all.length + '</span></span>' + I.down + '</button>' +
+      (open ? '<div class="choices">' + all.map(id => box('data-pick="' + id + '"', d.ids.indexOf(id) >= 0, esc(st.ex[id].name))).join("") + '</div>' : ''); }
   // Muskelgruppen seltener geändert: unten, bei einer neuen leeren Session oben
   const gsel = '<fieldset class="field"><legend>Muskelgruppen in dieser Session</legend><div class="choices">' + GROUPS.map(g => box('data-spg="' + g.key + '"', d.groups.indexOf(g.key) >= 0, dotc(g.color) + esc(g.name))).join("") + '</div></fieldset>';
   if (!d.groups.length) html = html.replace('<section class="field" aria-label="Reihenfolge">', () => gsel + '<section class="field" aria-label="Reihenfolge">');
@@ -1364,7 +1367,7 @@ function coachSesView(c, se) {
       (open ? '<div class="choices">' + x[1].map(n => box(n, k)).join("") + (k ? '' : '<button class="tab" data-act="coachownex" data-g="' + g.key + '">' + I.plus + 'Neue Übung</button>') + '</div>' : ''); }).join("");
   const taken = se.taken && st.splits[se.taken];
   // Farbe seltener geändert: unten, damit die Übungen oben stehen
-  return h + colorField(se.color, "cscolor") + '<div class="sep"></div><button class="btn" data-act="coachtake">' + (taken ? 'In meinem Trainingsplan aktualisieren' : 'In meinen Trainingsplan übernehmen') + '</button><p class="muted small">' + (taken ? 'Steht schon unter „Splits bearbeiten“. Aktualisieren übernimmt Name, Farbe und Übungen.' : 'Danach steht die Session auch unter „Splits bearbeiten“ und beim Planen zur Auswahl.') + '</p>' +
+  return h + colorField(se.color, "cscolor") + '<div class="sep"></div><button class="btn" data-act="coachtake">' + (taken ? 'In meinem Trainingsplan aktualisieren' : 'In meinen Trainingsplan übernehmen') + '</button><p class="muted small">' + (taken ? 'Steht schon unter „Splits bearbeiten“. Aktualisieren übernimmt Name, Farbe und Übungen.' : 'Danach steht die Session unter „Splits bearbeiten“. In deine Woche kommt sie erst, wenn du sie planst.') + '</p>' +
     '<button class="btn ghost slim" data-act="coachsesrm" data-s="' + si + '">Session aus diesem Tag entfernen</button>';
 }
 function coachView() {
@@ -1650,17 +1653,17 @@ const ACT = {
     if (se && !se.ex.some(e => !e.kind && e.name.toLowerCase() === name.toLowerCase())) { se.ex.push({ name: st.ex[id].name, sets: "", reps: "", kg: "" }); se.groups = cGroups(se); }
     save(); closeSheet(); render(); toast(name + " hinzugefügt");
   },
-  coachtake: () => {   // Session als eigenen Split übernehmen; Kardio gehört nicht in Splits
+  coachtake: () => {   // Session als eigenen Split übernehmen, auch mit Kardio; in die Woche kommt sie nicht (Ben, 2026-12-03)
     const se = cSes(); if (!se) return;
-    const ids = []; let skip = 0;
-    se.ex.forEach(e => { const n = e.name.trim(); if (!n) return; if (e.kind === "kardio") { skip++; return; }
-      let id = exByName(n);
-      if (!id) { id = uid(); st.ex[id] = { name: n, kind: "kraft", group: "frei", kg: num(e.kg || 0), reps: Number(e.reps) || 10, sets: Number(e.sets) || 3 }; }
+    const ids = [];
+    se.ex.forEach(e => { const n = e.name.trim(), k = e.kind === "kardio"; if (!n) return;
+      let id = exByName(n, k);
+      if (!id) { id = uid(); st.ex[id] = k ? { name: n, kind: "kardio", track: "dauer", min: Number(e.min) || 30, kcal: 0 } : { name: n, kind: "kraft", group: "frei", kg: num(e.kg || 0), reps: Number(e.reps) || 10, sets: Number(e.sets) || 3 }; }
       if (ids.indexOf(id) < 0) ids.push(id); });
     const old = se.taken && st.splits[se.taken], key = old ? se.taken : "e" + uid();
     st.splits[key] = { name: se.name.trim() || "Eigene Session", color: se.color, groups: cGroups(se), ids: ids, own: true };
     se.taken = key; save(); render();
-    toast(se.name + (old ? " aktualisiert" : " steht jetzt unter Splits bearbeiten") + (skip ? ", Kardio bleibt draußen" : ""));
+    toast(se.name + (old ? " aktualisiert" : " steht jetzt unter Splits bearbeiten"));
   },
   coachclose: () => { coach.open = false; coach.s = null; ui.coachOut = ""; ui.cmsg = ""; render(); },
   coachrhythm: d => { const c = coachOf(coach.pid); c.rhythm = Number(d.v); if (c.rhythm === 1) coach.w = 0; save(); render(); },
