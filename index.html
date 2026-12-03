@@ -4,7 +4,456 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.19";window.WEB_CODE=53;window.WEB_NOTES=["Zusammenfassung: „Pro Übung“ ist jetzt ein klarer Knopf zum Aufklappen","Fertiger Tag: Knopf „Trainings-Zusammenfassung“ öffnet die Übersicht","Detail-Ansicht: jede Übung mit Sätzen, Gewicht und Diagramm „Gewicht pro Satz“; vergleichbar mit einem anderen Tag und einer beliebigen Übung (blassere Strichlinie)","Fortschritt: im Graph einer Muskelgruppe eine andere Gruppe oder Übung drüberlegen; neuer Bereich „Sätze vergleichen“"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.20";window.WEB_CODE=54;window.WEB_NOTES=["Update: Hast du mehrere Versionen übersprungen, zeigt das Fenster jetzt alle neuen Versionen","Jede Version antippen zeigt ihre Neuerungen, die neueste ist schon offen"];window.WEB_PATCH=[
+  {
+    "code": 1,
+    "name": "1.0",
+    "notes": [
+      "Erste Version: Wochenplan, Übungen eintragen, Fortschritt"
+    ]
+  },
+  {
+    "code": 2,
+    "name": "1.1",
+    "notes": [
+      "Drei Bereiche wie in der Probe: Woche, Übung, Fortschritt",
+      "Auf dem Handy wischen, quer zwei Bereiche",
+      "Wärmere Farben mit mehr Orange"
+    ]
+  },
+  {
+    "code": 3,
+    "name": "1.2",
+    "notes": [
+      "Bereiche füllen den ganzen Bildschirm",
+      "Breiterer Rand der Nachbarseite, die Seiten überlappen leicht",
+      "Übung auf schmalen Handys: Ziel und letztes Mal unter der Eingabe"
+    ]
+  },
+  {
+    "code": 4,
+    "name": "1.3",
+    "notes": [
+      "Zahnrad-Menü wie beim Tagesplaner",
+      "Hell, Dunkel oder wie das System",
+      "Trainings-Erinnerung mit Uhrzeit pro Wochentag",
+      "Die App sucht selbst nach Updates",
+      "Start immer bei der Woche, zwei Beispielübungen und kurzes Tutorial beim ersten Öffnen"
+    ]
+  },
+  {
+    "code": 5,
+    "name": "1.4",
+    "notes": [
+      "Neues Zahnrad: kurze Striche mit runden Enden als Zähne"
+    ]
+  },
+  {
+    "code": 6,
+    "name": "1.5",
+    "notes": [
+      "Zahnrad-Zähne kürzer und dicker"
+    ]
+  },
+  {
+    "code": 7,
+    "name": "1.6",
+    "notes": [
+      "Füllt den Bildschirm jetzt bis ganz unten",
+      "Schrift der vorderen Seite wieder scharf"
+    ]
+  },
+  {
+    "code": 8,
+    "name": "1.7",
+    "notes": [
+      "iPhone-Web-App: „Nach Updates suchen“ im Zahnrad, rote 1 bei neuer Version und „Update erfolgreich!“"
+    ]
+  },
+  {
+    "code": 9,
+    "name": "1.8",
+    "notes": [
+      "Zahlen als Scrollrad: wischen zum Einstellen, die Mitte antippen zum Tippen",
+      "Splits bei der Übung: Push, Pull, Oberkörper, Unterkörper, Ganzkörper",
+      "Bei Muskelgruppe und Split steht, welche Muskeln trainiert werden",
+      "Tag antippen springt sofort zum Tag",
+      "iPhone: App heißt Trainingsplaner, neue Statusleiste gegen den abgeschnittenen Rand unten"
+    ]
+  },
+  {
+    "code": 10,
+    "name": "1.8.1",
+    "notes": [
+      "Zahlen als Scrollrad: wischen zum Einstellen, die Mitte antippen zum Tippen",
+      "Splits bei der Übung: Push, Pull, Oberkörper, Unterkörper, Ganzkörper",
+      "Bei Muskelgruppe und Split steht, welche Muskeln trainiert werden",
+      "Tag antippen springt sofort zum Tag",
+      "iPhone: App heißt Trainingsplaner, neue Statusleiste gegen den abgeschnittenen Rand unten",
+      "Zwischen den Seiten wischen klappt auch, wenn man auf einem Scrollrad anfängt",
+      "Das Zahnrad-Menü bleibt offen, während eine Übung offen ist"
+    ]
+  },
+  {
+    "code": 11,
+    "name": "1.8.2",
+    "notes": [
+      "iPhone: Nach dem Tippen treffen Knöpfe wieder, wo man sie sieht (z. B. Übung anlegen)",
+      "Fehlt beim Anlegen etwas, steht der Hinweis jetzt auch groß unten",
+      "Zahlen als Scrollrad: wischen zum Einstellen, die Mitte antippen zum Tippen",
+      "Splits bei der Übung: Push, Pull, Oberkörper, Unterkörper, Ganzkörper, mit den trainierten Muskeln",
+      "Tag antippen springt sofort zum Tag",
+      "iPhone: App heißt Trainingsplaner, neue Statusleiste gegen den abgeschnittenen Rand unten"
+    ]
+  },
+  {
+    "code": 12,
+    "name": "1.8.3",
+    "notes": [
+      "iPhone: Seite soll bis ganz unten reichen (Umweg um einen Fehler von iOS 26)",
+      "iPhone: Nach dem Tippen treffen Knöpfe wieder, wo man sie sieht",
+      "Fehlt beim Anlegen etwas, steht der Hinweis auch groß unten",
+      "Zahlen als Scrollrad, Splits mit den trainierten Muskeln, Tag antippen springt sofort"
+    ]
+  },
+  {
+    "code": 13,
+    "name": "1.8.4",
+    "notes": [
+      "Gewicht-Rad: keine doppelte Zahl mehr in der Mitte, ruhigeres Einrasten",
+      "Weicher, leicht unscharfer Übergang zum unteren Bildschirmrand"
+    ]
+  },
+  {
+    "code": 14,
+    "name": "1.8.5",
+    "notes": [
+      "Unschärfe am unteren Rand nimmt nach unten zu und läuft nach oben glatt ins Scharfe aus, insgesamt etwas schwächer"
+    ]
+  },
+  {
+    "code": 15,
+    "name": "1.8.6",
+    "notes": [
+      "Handy: Wochentag antippen wählt nur den Tag aus, die Woche bleibt stehen. Zum Tag wischen, wenn du ihn sehen willst."
+    ]
+  },
+  {
+    "code": 16,
+    "name": "1.8.7",
+    "notes": [
+      "Tag öffnen und Weiter mit …: die Seite gleitet weich zur nächsten, statt zu springen"
+    ]
+  },
+  {
+    "code": 17,
+    "name": "1.9",
+    "notes": [
+      "Neue Seite Trainingsplan: alle Wochentage auf einen Blick, bei A/B mit Umschalter, Übungen anlegen, Ziele ändern, aus dem Plan nehmen (Knopf in der Woche)",
+      "Fertig-Knopf beim Üben: schließt die Übung ab, auch mit weniger Sätzen, und geht zur nächsten",
+      "Graph neu starten: ältere Einträge ausblenden, nicht löschen, jederzeit wieder einblenden",
+      "iPhone: Überschriften sitzen etwas tiefer, nicht mehr in der Unschärfe oben"
+    ]
+  },
+  {
+    "code": 18,
+    "name": "1.10",
+    "notes": [
+      "Graphen mit feinem Raster, Monaten unten und Volumen links",
+      "Rechts steht immer heute: klein 3 Monate, groß 4 Monate",
+      "Großen Graphen mit dem Finger verschieben, Zurück zu heute",
+      "Kardio groß: Dauer und Kalorien je eigener Graph"
+    ]
+  },
+  {
+    "code": 19,
+    "name": "1.10.1",
+    "notes": [
+      "Graphen ruhiger: weniger Rasterlinien, nur Monate und Linien mit Zahl"
+    ]
+  },
+  {
+    "code": 20,
+    "name": "1.10.2",
+    "notes": [
+      "Fortschritt ohne Auswahl-Knöpfe: Graph antippen öffnet ihn groß, Pfeil oben führt zurück"
+    ]
+  },
+  {
+    "code": 21,
+    "name": "1.10.3",
+    "notes": [
+      "Nacken ist jetzt eine eigene Muskelgruppe, getrennt von Schultern"
+    ]
+  },
+  {
+    "code": 22,
+    "name": "1.11",
+    "notes": [
+      "Session planen: Split wählen lädt alle seine Übungen in den Tag, Freies Training für einzelne Übungen, Kardio mit Laufband, Stairmaster, Fahrrad",
+      "Splits bearbeiten: Übungen pro Muskelgruppe an- und abwählen, eigene Übungen und Sessions, Reihenfolge ziehen",
+      "Woche: Pfeil unter den Tagen zeigt die Sessions als farbige Kästchen",
+      "Tag mit Session-Tabs, im Training listet „Danach“ alle Übungen der Session",
+      "Arme geteilt in Bizeps und Trizeps",
+      "Tageskacheln reagieren nicht mehr versehentlich beim Wischen (Trainingsplan verschwand)"
+    ]
+  },
+  {
+    "code": 23,
+    "name": "1.11.1",
+    "notes": [
+      "Wochentage in den Farben der Splits: Push, Pull, Upper, Lower, mehrere Sessions geteilt",
+      "Oberkörper und Unterkörper heißen jetzt Upper und Lower"
+    ]
+  },
+  {
+    "code": 24,
+    "name": "1.11.2",
+    "notes": [
+      "Push und Pull in sanfteren Pastellfarben"
+    ]
+  },
+  {
+    "code": 25,
+    "name": "1.11.3",
+    "notes": [
+      "Push etwas gelblicher (Lachs), Pull saftiger grün"
+    ]
+  },
+  {
+    "code": 26,
+    "name": "1.11.4",
+    "notes": [
+      "Pull in einem saftigeren Grün"
+    ]
+  },
+  {
+    "code": 27,
+    "name": "1.11.5",
+    "notes": [
+      "Tutorial: Textbox bleibt im Bildschirm, keine Scrollbalken mehr am Rand"
+    ]
+  },
+  {
+    "code": 28,
+    "name": "1.11.6",
+    "notes": [
+      "Freies Training: „Zuletzt benutzt“ steht jetzt unter „Mehr“",
+      "Neuer Reiter „Meine Übungen“ mit allen Übungen, die du schon eingetragen hast"
+    ]
+  },
+  {
+    "code": 29,
+    "name": "1.11.7",
+    "notes": [
+      "Splits bearbeiten, Freies Training: Knopf „Übung hinzufügen“ legt eine Übung an, ohne sie in einen Tag zu legen"
+    ]
+  },
+  {
+    "code": 30,
+    "name": "1.11.8",
+    "notes": [
+      "Eigene Session: 24 Farben zur Auswahl und „Eigene“ für jede beliebige Farbe",
+      "Auf dunklen Farben wird die Schrift hell"
+    ]
+  },
+  {
+    "code": 31,
+    "name": "1.11.9",
+    "notes": [
+      "Splits bearbeiten: eigener Eintrag „Kardio“ zum Anlegen, Ändern und Löschen von Kardio-Übungen",
+      "Angelegte Übungen antippen ändert Name und Ziel"
+    ]
+  },
+  {
+    "code": 32,
+    "name": "1.11.10",
+    "notes": [
+      "Split bearbeiten: Reihenfolge-Liste hat feste halbe Bildschirmhöhe und scrollt in sich, die Seite springt beim An- und Abwählen nicht mehr"
+    ]
+  },
+  {
+    "code": 33,
+    "name": "1.11.11",
+    "notes": [
+      "Freies Training: unter „Mehr“ ist jede Muskelgruppe einzeln aufklappbar, eingerückt",
+      "„Meine Übungen“: Kreuzchen nimmt den Vorschlag weg, die Übung bleibt"
+    ]
+  },
+  {
+    "code": 34,
+    "name": "1.12",
+    "notes": [
+      "Woche: „Trainingsplan bearbeiten“ und „Splits bearbeiten“ leuchten, solange ihr Menü offen ist",
+      "Graph-Knopf sitzt jetzt beim Fortschritt und öffnet ein Fenster mit allen Graphen auf einen Blick, der Pfeil oben führt zurück"
+    ]
+  },
+  {
+    "code": 35,
+    "name": "1.12.1",
+    "notes": [
+      "„Meine Übungen“: ausgeblendete Vorschläge stehen unter „Ausgeblendet“ und lassen sich mit einem Tipp zurückholen"
+    ]
+  },
+  {
+    "code": 36,
+    "name": "1.12.2",
+    "notes": [
+      "Pfeile der Aufklapp-Menüs umgedreht: zu zeigt nach oben, offen nach unten"
+    ]
+  },
+  {
+    "code": 37,
+    "name": "1.12.3",
+    "notes": [
+      "„Alle Graphen“: ein großer Graph mit allen Linien (Muskelgruppen und Kardio in Prozent ihres Höchstwerts), unten die Legende",
+      "In allen Graphen hat der letzte Punkt etwas Abstand zum rechten Rand"
+    ]
+  },
+  {
+    "code": 38,
+    "name": "1.13",
+    "notes": [
+      "Splits bearbeiten: neuer Knopf „Ziele bearbeiten“ mit allen Übungen aus dem Trainingsplan, nach Muskelgruppe",
+      "Zahlenräder rasten erst ein, wenn du loslässt",
+      "Angeschnittene Seiten am Rand reagieren nicht mehr auf Tippen",
+      "Zahnrad-Menü: Rhythmus und Sicherung als zwei eigene Knöpfe"
+    ]
+  },
+  {
+    "code": 39,
+    "name": "1.13.1",
+    "notes": [
+      "Tag: auf dem gewählten orangen Tab wird ein oranger Farbpunkt (Freies Training, Push) grau, damit er zu sehen ist"
+    ]
+  },
+  {
+    "code": 40,
+    "name": "1.13.2",
+    "notes": [
+      "Session nur für einen Tag geplant: Entfernen fragt nur noch „Löschen“ oder „Abbrechen“"
+    ]
+  },
+  {
+    "code": 41,
+    "name": "1.13.3",
+    "notes": [
+      "„Ziele bearbeiten“ ist jetzt ein eigener Knopf in der Woche unter „Splits bearbeiten“"
+    ]
+  },
+  {
+    "code": 42,
+    "name": "1.14",
+    "notes": [
+      "Session planen: eigene Wiederholung (täglich, alle 2 oder 3 Tage, jede Woche, alle 2 oder 4 Wochen), unabhängig vom Plan",
+      "Übung: Notiz unter „Trainiert“, Unilateral-Schalter (Gewicht pro Seite zählt doppelt), „Letztes Mal“ zeigt jeden Satz mit kg",
+      "Tag geschafft: Fenster mit dem insgesamt bewegten Gewicht, aufklappbar pro Übung",
+      "Zahnrad: Gewicht-Schritte wählbar und neuer Coach-Modus für Pläne zum Weitergeben (Text oder App-Code)",
+      "Splits bearbeiten: Muskelgruppen zum Aufklappen, Reihenfolge erst nach kurzem Halten ziehen, mit Animation",
+      "„Ziele & Notizen bearbeiten“, Kardio-Ziel ohne Zeit möglich"
+    ]
+  },
+  {
+    "code": 43,
+    "name": "1.15",
+    "notes": [
+      "Coach-Modus neu: Vollbild mit Kreuz oben, Woche mit Rhythmus A/A oder A/B, Tag antippen zeigt Splits, Muskelgruppen und Übungen und darunter Hinzufügen",
+      "Session planen: Wiederholung als Aufklapp-Liste",
+      "Zoomen mit zwei Fingern ist aus",
+      "Beim Ziehen in Split bearbeiten wird kein Text mehr markiert",
+      "Zahnrad: Gewicht-Schritte erst als Knopf, darunter die Auswahl"
+    ]
+  },
+  {
+    "code": 44,
+    "name": "1.15.1",
+    "notes": [
+      "Session planen: „Freies Training“ ist ein eigener Punkt neben Kraft und Kardio",
+      "Wiederholung auch beim Planen aus dem Trainingsplan, Start frühestens heute"
+    ]
+  },
+  {
+    "code": 45,
+    "name": "1.15.2",
+    "notes": [
+      "Woche: die Heute-Karte irgendwo antippen öffnet den Tag wie der Wochentag"
+    ]
+  },
+  {
+    "code": 46,
+    "name": "1.15.3",
+    "notes": [
+      "Coach-Modus: Name und Plan-Auswahl in einem Feld, der Pfeil daneben wählt einen anderen Plan oder legt einen neuen an"
+    ]
+  },
+  {
+    "code": 47,
+    "name": "1.15.4",
+    "notes": [
+      "Session planen, Kraft: statt eines Splits auch eine Muskelgruppe wählen, dann vorhandene Übung antippen oder neue anlegen",
+      "Freies Training braucht nur noch einen Namen, keine Muskelgruppe"
+    ]
+  },
+  {
+    "code": 48,
+    "name": "1.15.5",
+    "notes": [
+      "Heute-Karte antippen öffnet den heutigen Tag in der Mitte und wischt automatisch dorthin"
+    ]
+  },
+  {
+    "code": 49,
+    "name": "1.16",
+    "notes": [
+      "Coach-Modus: neue Session anlegen und jede Session auf einer eigenen Seite bearbeiten",
+      "Übungen aus deiner Liste nach Muskelgruppe, Freies Training und Kardio wählen oder neue anlegen",
+      "Session antippen: „In meinen Trainingsplan übernehmen“ stellt sie unter Splits bearbeiten bereit"
+    ]
+  },
+  {
+    "code": 50,
+    "name": "1.16.1",
+    "notes": [
+      "Coach-Modus: „In meinen Trainingsplan übernehmen“ nimmt jetzt auch Kardio mit, die Session kommt nur zu den Splits, nicht in die Woche",
+      "Split bearbeiten: enthält ein Split Kardio, lässt es sich dort an- und abwählen"
+    ]
+  },
+  {
+    "code": 51,
+    "name": "1.17",
+    "notes": [
+      "Splits bearbeiten: Übung in der Reihenfolge antippen öffnet „Übung ändern“",
+      "Muskelgruppe ändern über das farbige Schild oben rechts, danach kommt eine Bestätigung; die Übung bleibt in deinen Splits und im Plan",
+      "Das Schild auf der Übungsseite im Training kann das auch"
+    ]
+  },
+  {
+    "code": 52,
+    "name": "1.18",
+    "notes": [
+      "Trainingstag: neuer Knopf „Training abschließen“ unter den Übungen, sobald etwas eingetragen ist",
+      "Beendet das Training auch, wenn nicht alle Übungen gemacht sind, und zeigt die Abschluss-Ansicht mit dem bewegten Gewicht"
+    ]
+  },
+  {
+    "code": 53,
+    "name": "1.19",
+    "notes": [
+      "Zusammenfassung: „Pro Übung“ ist jetzt ein klarer Knopf zum Aufklappen",
+      "Fertiger Tag: Knopf „Trainings-Zusammenfassung“ öffnet die Übersicht",
+      "Detail-Ansicht: jede Übung mit Sätzen, Gewicht und Diagramm „Gewicht pro Satz“; vergleichbar mit einem anderen Tag und einer beliebigen Übung (blassere Strichlinie)",
+      "Fortschritt: im Graph einer Muskelgruppe eine andere Gruppe oder Übung drüberlegen; neuer Bereich „Sätze vergleichen“"
+    ]
+  },
+  {
+    "code": 54,
+    "name": "1.20",
+    "notes": [
+      "Update: Hast du mehrere Versionen übersprungen, zeigt das Fenster jetzt alle neuen Versionen",
+      "Jede Version antippen zeigt ihre Neuerungen, die neueste ist schon offen"
+    ]
+  }
+];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -1566,14 +2015,20 @@ const webUpd = !app && !!window.WEB_APP && !!window.WEB_CODE;
 const curName = () => app ? app.versionName() : (window.WEB_VERSION || "");
 const curCode = () => app ? app.versionCode() : (+window.WEB_CODE || 0);
 let upd = null, updAsked = false, updTimer = null;
+// Neuerungen: Liste von Texten oder von Versionen { code, name, notes }. Mehrere Versionen (z. B. von 1.14 auf 1.18) stehen
+// neueste zuerst, jede zum Aufklappen, die neueste offen (Ben, 2026-12-04)
+const ulNotes = n => n && n.length ? '<ul style="margin:0;padding-left:20px">' + n.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' : '';
+const notesSince = (all, from, to) => (all || []).filter(x => +x.code > from && +x.code <= to).sort((a, b) => b.code - a.code);
+const notesHtml = n => !n || !n.length ? '' : typeof n[0] === "string" ? ulNotes(n) : n.length === 1 ? ulNotes(n[0].notes) :
+  '<p class="muted small" style="margin:0">' + n.length + ' Versionen sind neu. Antippen zeigt, was sich geändert hat.</p>' +
+  n.map((v, i) => '<details class="perex"' + (i ? '' : ' open') + '><summary class="btn ghost slim fold">Version ' + esc(v.name) + I.down + '</summary>' + ulNotes(v.notes) + '</details>').join("");
 function updSheet(title, text, notes, canGet) {
-  sheet('<h2 class="cond h2">' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
-    (notes && notes.length ? '<ul style="margin:0;padding-left:20px">' + notes.map(n => '<li>' + esc(n) + '</li>').join("") + '</ul>' : '') +
+  sheet('<h2 class="cond h2">' + esc(title) + '</h2><p>' + esc(text) + '</p>' + notesHtml(notes) +
     (canGet ? '<button class="btn" data-act="updget">' + (app ? 'Herunterladen' : 'Jetzt aktualisieren') + '</button>' : '') + '<button class="btn ghost" data-act="close">' + (canGet ? 'Später' : 'OK') + '</button>');
 }
 function showUpdate(offline) {
   if (offline) updSheet("Keine Verbindung", "Ob es ein Update gibt, lässt sich gerade nicht prüfen. Hast du Internet?");
-  else if (upd) updSheet("Update verfügbar", "Version " + upd.name + " ist da, du hast " + curName() + ".", upd.notes, true);
+  else if (upd) updSheet("Update verfügbar", "Version " + upd.name + " ist da, du hast " + curName() + ".", upd.hist ? notesSince(upd.hist, curCode(), +upd.code) : upd.notes, true);
   else updSheet("Alles aktuell", "Die App ist auf dem neuesten Stand (Version " + curName() + ").");
 }
 function checkUpdate() {
@@ -2088,7 +2543,7 @@ if (app) {
   const cur = app.versionCode(), last = kv.get("trainingsplaner.appVersion", 0);
   if (last ? last < cur : app.wasUpdated()) {
     let notes = [];
-    try { notes = (JSON.parse(app.patchNotes()).find(x => +x.code === cur) || {}).notes || []; } catch (e) { }
+    try { notes = notesSince(JSON.parse(app.patchNotes()), last || cur - 1, cur); } catch (e) { }   // alle Versionen seit der alten
     updSheet("Update erfolgreich!", "Du hast jetzt Version " + app.versionName() + ".", notes);
   }
   kv.set("trainingsplaner.appVersion", cur);
@@ -2098,7 +2553,7 @@ if (webUpd) {
   // Web-App: nach einer neuen Version einmal „Update erfolgreich!“, danach im Hintergrund nach Updates sehen
   const cur = curCode(), last = kv.get("trainingsplaner.webVersion", 0);
   // auch beim ersten Start mit dieser Funktion, wenn schon Daten da sind (Update von 1.6 oder älter)
-  if (last ? last < cur : !firstRun) updSheet("Update erfolgreich!", "Du hast jetzt Version " + curName() + ".", window.WEB_NOTES || []);
+  if (last ? last < cur : !firstRun) updSheet("Update erfolgreich!", "Du hast jetzt Version " + curName() + ".", window.WEB_PATCH ? notesSince(window.WEB_PATCH, last || cur - 1, cur) : window.WEB_NOTES || []);
   kv.set("trainingsplaner.webVersion", cur);
   checkUpdate();
 }
