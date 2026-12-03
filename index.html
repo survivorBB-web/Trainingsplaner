@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.17";window.WEB_CODE=51;window.WEB_NOTES=["Splits bearbeiten: Übung in der Reihenfolge antippen öffnet „Übung ändern“","Muskelgruppe ändern über das farbige Schild oben rechts, danach kommt eine Bestätigung; die Übung bleibt in deinen Splits und im Plan","Das Schild auf der Übungsseite im Training kann das auch"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.18";window.WEB_CODE=52;window.WEB_NOTES=["Trainingstag: neuer Knopf „Training abschließen“ unter den Übungen, sobald etwas eingetragen ist","Beendet das Training auch, wenn nicht alle Übungen gemacht sind, und zeigt die Abschluss-Ansicht mit dem bewegten Gewicht"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -719,7 +719,7 @@ function target(ex) {
   return p.join(" · ") || "ohne Ziel";
 }
 // Ganzer Tag erledigt: Fenster mit dem insgesamt bewegten Gewicht, aufklappbar pro Übung (Ben, 2026-12-02)
-const dayDone = ds => { const l = dayList(st, ds), log = st.log[ds] || {}; return l.length > 0 && l.every(id => entryDone(st.ex[id], log[id])); };
+const dayDone = ds => { const l = dayList(st, ds), log = st.log[ds] || {}; return l.length > 0 && (!!(st.fin || {})[ds] || l.every(id => entryDone(st.ex[id], log[id]))); };
 function dayTotals(ds) {
   const log = st.log[ds] || {}, rows = dayList(st, ds).map(id => { const ex = st.ex[id], e = log[id];
     return ex.kind === "kraft" ? [ex.name, Math.round(volume(e)) + " kg"] : [ex.name, e ? [e.min ? e.min + " min" : "", e.kcal ? e.kcal + " kcal" : ""].filter(Boolean).join(" · ") : ""]; });
@@ -783,8 +783,8 @@ function todayCard(t) {
   return '<article class="card tapcard" data-act="day" data-ds="' + t + '">' + lbl + '<h2 class="cond h2">' + esc(summary(t)) + '</h2>' +
     '<div class="segs" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))" role="img" aria-label="' + done.length + ' von ' + list.length + ' Übungen erledigt">' + segs + '</div>' +
     '<p class="muted small">' + done.length + ' von ' + list.length + ' Übungen erledigt</p>' +
-    (nextId ? '<button class="btn" data-act="ex" data-ds="' + t + '" data-id="' + nextId + '">Weiter mit ' + esc(st.ex[nextId].name) + '</button>'
-      : '<button class="btn ghost" data-act="day" data-ds="' + t + '">Alles geschafft · Tag ansehen</button>') + '</article>';
+    (nextId && !dayDone(t) ? '<button class="btn" data-act="ex" data-ds="' + t + '" data-id="' + nextId + '">Weiter mit ' + esc(st.ex[nextId].name) + '</button>'
+      : '<button class="btn ghost" data-act="day" data-ds="' + t + '">' + (nextId ? 'Training abgeschlossen' : 'Alles geschafft') + ' · Tag ansehen</button>') + '</article>';
 }
 
 function upcoming(t) {
@@ -831,8 +831,11 @@ VIEWS.day = () => {
       return '<div class="exrow"><button class="item" data-act="ex" data-ds="' + ds + '" data-id="' + id + '"><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + (ex.sample ? '<span class="tagx">Beispiel</span>' : '') + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' + exStatus(ex, log[id]) + '</button>' +
         (split ? '' : '<button class="icon" data-act="remove" data-id="' + id + '" aria-label="' + esc(ex.name) + ' entfernen">' + I.x + '</button>') + '</div>';
     }).join("") + '</div>';
-    if (nx) html += '<button class="btn big" data-act="ex" data-ds="' + ds + '" data-id="' + nx + '">' + (started ? 'Weiter mit ' + esc(st.ex[nx].name) : 'Training starten') + '</button>';
-    else html += '<p class="status ok" style="justify-content:center">' + I.check + esc(cur.name) + ' geschafft</p>';
+    const fin = dayDone(ds) && !!(st.fin || {})[ds];
+    if (nx && !fin) html += '<button class="btn big" data-act="ex" data-ds="' + ds + '" data-id="' + nx + '">' + (started ? 'Weiter mit ' + esc(st.ex[nx].name) : 'Training starten') + '</button>';
+    else html += '<p class="status ok" style="justify-content:center">' + I.check + (fin ? 'Training abgeschlossen' : esc(cur.name) + ' geschafft') + '</p>';
+    // Training vorzeitig beenden, auch wenn nicht alle Übungen gemacht sind (Ben, 2026-12-03)
+    if (!dayDone(ds) && ds <= t && list.some(id => hasEntry(log[id]))) html += '<button class="btn ghost" data-act="dayfin">' + I.check + 'Training abschließen</button>';
     html += '<button class="btn ghost slim" data-act="remove" data-key="' + cur.key + '">' + esc(cur.name) + ' aus dem Tag nehmen</button>';
   }
   return html + '<button class="btn ghost" data-act="form">' + I.plus + 'Session planen</button>';
@@ -1828,6 +1831,7 @@ const ACT = {
     if (i >= 0) arr.splice(i, 1);
     save(); render(); toast(name + " aus dem Plan genommen", undo);
   },
+  dayfin: () => { const undo = snapshot(), ds = ui.ds; (st.fin || (st.fin = {}))[ds] = true; save(); render(); toast("Training abgeschlossen", undo); doneSheet(false, ds); },
   finish: () => {
     const ds = ui.ds, id = ui.id, e = (st.log[ds] || {})[id];
     if (!e) return;
