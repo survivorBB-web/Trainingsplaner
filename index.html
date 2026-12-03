@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.16.1";window.WEB_CODE=50;window.WEB_NOTES=["Coach-Modus: „In meinen Trainingsplan übernehmen“ nimmt jetzt auch Kardio mit, die Session kommt nur zu den Splits, nicht in die Woche","Split bearbeiten: enthält ein Split Kardio, lässt es sich dort an- und abwählen"];window.WEB_APP=true</script>
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.17";window.WEB_CODE=51;window.WEB_NOTES=["Splits bearbeiten: Übung in der Reihenfolge antippen öffnet „Übung ändern“","Muskelgruppe ändern über das farbige Schild oben rechts, danach kommt eine Bestätigung; die Übung bleibt in deinen Splits und im Plan","Das Schild auf der Übungsseite im Training kann das auch"];window.WEB_APP=true</script>
 <style>
 /* Kraftraum: warmes Fast-Schwarz, orangegraue Flächen, Orange als Akzent. Drei Bereiche nebeneinander: Woche, Tag/Übung, Fortschritt.
    Breit: alle drei sichtbar. Mittel (Handy quer, Tablet): zwei und ein Rand. Schmal: einer, links/rechts ein Rand, wischen. */
@@ -117,6 +117,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .item.next{min-height:52px;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .item.next.cur{background:var(--sel-bg);box-shadow:inset 0 0 0 2px var(--kraft)}
 .chip{font-size:13px;padding:4px 8px;border-radius:4px;color:#14181f;white-space:nowrap}
+button.chip{border:none;display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:4px 6px 4px 10px}
+button.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4}
+.orow .obtn{flex:1;min-width:0;align-self:stretch;justify-content:center;background:none;border:none;padding:0;text-align:left;color:inherit;font:inherit}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px}
 .panel{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .stepper{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -705,8 +708,8 @@ document.addEventListener("keydown", e => {
   list.scrollTop = w._target = i * h; markWheel(w, i); e.target.value = num(w._vals[i]); e.target.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
-function head(title, sub) {
-  return '<header class="head">' + (stack.length ? '<button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button>' : '') + '<div class="col"><h1 class="cond h1">' + esc(title) + '</h1>' + (sub ? '<p class="muted small">' + esc(sub) + '</p>' : '') + '</div></header>';
+function head(title, sub, right) {
+  return '<header class="head">' + (stack.length ? '<button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button>' : '') + '<div class="col"><h1 class="cond h1">' + esc(title) + '</h1>' + (sub ? '<p class="muted small">' + esc(sub) + '</p>' : '') + '</div>' + (right || '') + '</header>';
 }
 function target(ex) {
   if (ex.kind === "kraft") return num(ex.kg) + " kg · " + ex.reps + " × " + ex.sets;
@@ -835,11 +838,14 @@ VIEWS.day = () => {
   return html + '<button class="btn ghost" data-act="form">' + I.plus + 'Session planen</button>';
 };
 
+// Muskelgruppe über das Schild oben rechts ändern, danach Bestätigung; die Übung bleibt in Splits und Plan (Ben, 2026-12-03)
+const grpChip = id => { const ex = st.ex[id], g = groupOf(ex);
+  return ex.kind === "kraft" ? '<button class="chip" data-act="grpask" data-id="' + id + '" style="background:' + g.color + '" aria-label="Muskelgruppe ändern, jetzt ' + esc(g.name) + '">' + esc(g.name) + I.down + '</button>' : '<span class="chip" style="background:' + g.color + '">' + esc(g.name) + '</span>'; };
 VIEWS.ex = () => {
   const ds = ui.ds, id = ui.id, ex = st.ex[id];
   if (!ex) return head("Übung fehlt") + '<p class="empty">Diese Übung gibt es nicht mehr.</p>';
   const g = groupOf(ex), e = (st.log[ds] || {})[id], last = lastTime(st, id, ds);
-  let html = '<header class="head"><button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button><div class="col"><h1 class="cond h1">' + esc(ex.name) + '</h1><p class="muted small">' + dayTitle(ds) + (ex.sample ? ' · Beispiel' : '') + '</p></div><span class="chip" style="background:' + g.color + '">' + esc(g.name) + '</span></header>' + (ex.kind === "kraft" && g.muscles ? '<p class="trains"><span class="label">Trainiert</span>' + esc(g.muscles) + '</p>' : '') +
+  let html = '<header class="head"><button class="icon" data-act="back" aria-label="Zurück">' + I.back + '</button><div class="col"><h1 class="cond h1">' + esc(ex.name) + '</h1><p class="muted small">' + dayTitle(ds) + (ex.sample ? ' · Beispiel' : '') + '</p></div>' + grpChip(id) + '</header>' + (ex.kind === "kraft" && g.muscles ? '<p class="trains"><span class="label">Trainiert</span>' + esc(g.muscles) + '</p>' : '') +
     // Notiz zur Übung, gleicher Stil wie „Trainiert“, gilt für alle künftigen Tage (Ben, 2026-12-02)
     '<label class="trains"><span class="label">Notiz</span><textarea class="notein" data-note rows="1" placeholder="Antippen und schreiben" aria-label="Notiz zu ' + esc(ex.name) + '">' + esc(ex.note || "") + '</textarea></label>';
   const side = '<aside class="side" aria-label="Ziel und letztes Mal"><div class="panel"><span class="label">Ziel</span>' + (ex.kind === "kraft"
@@ -900,9 +906,9 @@ VIEWS.form = () => {
     let h = '<label class="field"><span>Name der Übung</span><input class="input" data-f="name" value="' + esc(f.name) + '" placeholder="' + (f.kind === "kraft" ? 'z. B. Kniebeugen' : 'z. B. Rudergerät') + '" autocomplete="off"></label>';
     if (nameOnly) return h;   // Freies Training: nur eine Bezeichnung (Ben, 2026-12-02)
     if (f.kind === "kraft") {
-      const cat = g => radio("group", g.key, esc(g.name), dot(g.color)), sel = CATS.find(g => g.key === f.group);
-      h += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + (edit ? cat(FREE) : "") + '</div></fieldset>';
-      if (SPLITS.some(s => s.key === f.group)) h += '<fieldset class="field"><legend>Oder ein Split (alte Einteilung)</legend><div class="choices">' + SPLITS.map(cat).join("") + '</div></fieldset>';
+      const cat = g => radio("group", g.key, esc(g.name), dot(g.color)), sel = CATS.find(g => g.key === (edit ? st.ex[ui.id].group : f.group));
+      if (!edit) h += '<fieldset class="field"><legend>Muskelgruppe</legend><div class="choices">' + GROUPS.map(cat).join("") + '</div></fieldset>';   // beim Ändern über das Schild oben rechts
+      if (!edit && SPLITS.some(s => s.key === f.group)) h += '<fieldset class="field"><legend>Oder ein Split (alte Einteilung)</legend><div class="choices">' + SPLITS.map(cat).join("") + '</div></fieldset>';
       if (sel) h += '<p class="trains"><span class="label">Trainiert</span>' + esc(sel.muscles) + '</p>';
       return h + '<div class="trio">' + numField("kg", "Ziel Gewicht (kg)") + numField("reps", "Ziel Reps") + numField("sets", "Ziel Sätze") + '</div>';
     }
@@ -913,7 +919,7 @@ VIEWS.form = () => {
   // Übung nur anlegen (Splits bearbeiten, Freies Training): ohne Tag, steht danach in allen Listen
   if (ui.lib) return head("Übung hinzufügen", f.kind === "kardio" ? "Für Kardio" : "Für Freies Training und Splits") + '<fieldset class="field"><legend>Art</legend><div class="choices">' + radio("kind", "kraft", "Kraft") + radio("kind", "kardio", "Kardio") + '</div></fieldset>' +
     exFields() + msg + '<button class="btn big" data-act="saveform">Übung anlegen</button>';
-  if (edit) return head("Übung ändern", sub) + exFields() + '<label class="field"><span>Notiz</span><textarea class="input" data-f="note" rows="2" placeholder="z. B. Sitz auf Stufe 4">' + esc(f.note || "") + '</textarea></label>' + msg +
+  if (edit) return head("Übung ändern", sub, grpChip(ui.id)) + exFields() + '<label class="field"><span>Notiz</span><textarea class="input" data-f="note" rows="2" placeholder="z. B. Sitz auf Stufe 4">' + esc(f.note || "") + '</textarea></label>' + msg +
     '<button class="btn big" data-act="saveform">Speichern</button><p class="muted small">Das neue Ziel gilt für diese Übung im ganzen Plan.</p>';
 
   let html = head("Session planen", sub);
@@ -1178,9 +1184,9 @@ VIEWS.split = () => {
     // feste Höhe (halber Bildschirm), scrollt in sich: An- und Abwählen weiter unten verschiebt die Seite nicht mehr (Ben, 2026-11-28)
     '<div class="orderbox">' + (sp.ids.length
     ? '<ol class="order">' + sp.ids.map((id, i) => { const ex = st.ex[id], g = groupOf(ex);
-        return '<li class="orow" data-id="' + id + '"><span class="onum num">' + (i + 1) + '</span><span class="sw" style="background:' + g.color + '"></span><span class="col"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></span>' +
+        return '<li class="orow" data-id="' + id + '"><span class="onum num">' + (i + 1) + '</span><span class="sw" style="background:' + g.color + '"></span><button class="col obtn" data-act="libedit" data-id="' + id + '"><span class="name">' + esc(ex.name) + '</span><span class="muted small">' + esc(g.name) + ' · ' + target(ex) + '</span></button>' +
           '<button class="grip" data-grip aria-label="' + esc(ex.name) + ' verschieben, Pfeiltasten hoch und runter">' + I.grip + '</button></li>'; }).join("") + '</ol>'
-    : '<p class="empty">Noch keine Übung ausgewählt.</p>') + '</div><p class="muted small">Griff rechts kurz halten, dann ziehen. „Fertig“ im Training geht die Liste von oben nach unten durch.</p></section>';
+    : '<p class="empty">Noch keine Übung ausgewählt.</p>') + '</div><p class="muted small">Übung antippen zum Ändern. Griff rechts kurz halten, dann ziehen. „Fertig“ im Training geht die Liste von oben nach unten durch.</p></section>';
   html += d.groups.map(gk => { const g = GROUPS.find(x => x.key === gk); if (!g) return '';
     // jede Muskelgruppe zum Aufklappen, mit Anzahl der gewählten Übungen (Ben, 2026-12-02)
     const all = byGroup(gk), on = all.filter(id => d.ids.indexOf(id) >= 0).length, open = !!(ui.openSG || {})[gk];
@@ -1754,6 +1760,7 @@ const ACT = {
     if (!name) return fail("Bitte gib der Übung einen Namen.");
     let fields;
     if (ex.kind === "kraft") {
+      if (edit) f.group = ex.group;   // Gruppe ändert nur das Schild oben rechts
       if (!f.group) return fail("Bitte wähle eine Muskelgruppe.");
       const reps = Math.round(toNum(f.reps)), sets = Math.round(toNum(f.sets));
       if (reps < 1 || sets < 1) return fail("Reps und Sätze müssen mindestens 1 sein.");
@@ -1786,6 +1793,14 @@ const ACT = {
       '<button class="btn ghost" data-act="close">Abbrechen</button>');
   },
   close: () => closeSheet(),
+  grpask: d => { const ex = st.ex[d.id], cur = groupOf(ex).key;
+    sheet('<h2 class="cond h2">Muskelgruppe</h2><p class="muted">' + esc(ex.name) + '</p><div class="choices">' + GROUPS.concat([FREE]).map(g => '<button class="tab" data-act="grppick" data-id="' + d.id + '" data-g="' + g.key + '"' + (g.key === cur ? ' aria-current="true" disabled' : '') + '>' + dotc(g.color) + esc(g.name) + '</button>').join("") + '</div><button class="btn ghost" data-act="close">Abbrechen</button>'); },
+  grppick: d => { const ex = st.ex[d.id], to = d.g === "frei" ? FREE : GROUPS.find(g => g.key === d.g);
+    sheet('<h2 class="cond h2">Muskelgruppe ändern?</h2><p class="muted">' + esc(ex.name) + ' wechselt von ' + esc(groupOf(ex).name) + ' zu ' + esc(to.name) + '. In deinen Splits und im Plan bleibt sie stehen.</p><button class="btn" data-act="grpset" data-id="' + d.id + '" data-g="' + d.g + '">Ja, ändern</button><button class="btn ghost" data-act="close">Abbrechen</button>'); },
+  grpset: d => { const undo = snapshot(), ex = st.ex[d.id];
+    Object.keys(st.cat).forEach(k => { st.cat[k] = st.cat[k].filter(x => x !== d.id); });   // aus der Auswahl der alten Gruppe nehmen
+    ex.group = d.g; if (st.cat[d.g]) st.cat[d.g].push(d.id);
+    save(); closeSheet(); render(); toast(ex.name + " ist jetzt in " + groupOf(ex).name, undo); },
   pop: () => { if ($(".pop")) closePop(); else openPop(); },
   theme: d => { themeChoice = d.v; kv.set(THEME_KEY, themeChoice); applyTheme(); refreshPop(); },
   updcheck: () => {
