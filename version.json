@@ -1,4 +1,4 @@
-{"code":54,"name":"1.20","notes":["Update: Hast du mehrere Versionen übersprungen, zeigt das Fenster jetzt alle neuen Versionen","Jede Version antippen zeigt ihre Neuerungen, die neueste ist schon offen"],"hist":[
+{"code":55,"name":"1.21","notes":["Zusammenfassung: oben ein X zum Schließen, auch in der Detail-Ansicht","Eigene Aufklapp-Listen statt der iPhone-Auswahl (Vergleichen, Wiederholung)","Übungsseite: Muskelgruppen-Schild kleiner und direkt am Namen, lange Namen werden nicht mehr verdeckt","Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)","Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)","Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"],"hist":[
   {
     "code": 1,
     "name": "1.0",
@@ -445,6 +445,18 @@
     "notes": [
       "Update: Hast du mehrere Versionen übersprungen, zeigt das Fenster jetzt alle neuen Versionen",
       "Jede Version antippen zeigt ihre Neuerungen, die neueste ist schon offen"
+    ]
+  },
+  {
+    "code": 55,
+    "name": "1.21",
+    "notes": [
+      "Zusammenfassung: oben ein X zum Schließen, auch in der Detail-Ansicht",
+      "Eigene Aufklapp-Listen statt der iPhone-Auswahl (Vergleichen, Wiederholung)",
+      "Übungsseite: Muskelgruppen-Schild kleiner und direkt am Namen, lange Namen werden nicht mehr verdeckt",
+      "Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)",
+      "Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)",
+      "Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"
     ]
   }
 ]}
