@@ -1,4 +1,4 @@
-{"code":55,"name":"1.21","notes":["Zusammenfassung: oben ein X zum Schließen, auch in der Detail-Ansicht","Eigene Aufklapp-Listen statt der iPhone-Auswahl (Vergleichen, Wiederholung)","Übungsseite: Muskelgruppen-Schild kleiner und direkt am Namen, lange Namen werden nicht mehr verdeckt","Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)","Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)","Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"],"hist":[
+{"code":56,"name":"1.21.1","notes":["Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag","Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"],"hist":[
   {
     "code": 1,
     "name": "1.0",
@@ -457,6 +457,14 @@
       "Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)",
       "Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)",
       "Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"
+    ]
+  },
+  {
+    "code": 56,
+    "name": "1.21.1",
+    "notes": [
+      "Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag",
+      "Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"
     ]
   }
 ]}

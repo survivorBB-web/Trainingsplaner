@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21";window.WEB_CODE=55;window.WEB_NOTES=["Zusammenfassung: oben ein X zum Schließen, auch in der Detail-Ansicht","Eigene Aufklapp-Listen statt der iPhone-Auswahl (Vergleichen, Wiederholung)","Übungsseite: Muskelgruppen-Schild kleiner und direkt am Namen, lange Namen werden nicht mehr verdeckt","Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)","Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)","Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"];window.WEB_PATCH=[
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.1";window.WEB_CODE=56;window.WEB_NOTES=["Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag","Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"];window.WEB_PATCH=[
   {
     "code": 1,
     "name": "1.0",
@@ -463,6 +463,14 @@
       "Freies Training: pro Übung wählen, was jeder Satz zählt (Gewicht, Wiederholungen, Dauer, Kalorien)",
       "Session planen: Standard ist jetzt „Nur am“ (keine Wiederholung)",
       "Session planen und Trainingsplan: mehrere Übungen antippen, auch über Kraft, Freies Training und Kardio hinweg, dann alle auf einmal hinzufügen"
+    ]
+  },
+  {
+    "code": 56,
+    "name": "1.21.1",
+    "notes": [
+      "Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag",
+      "Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"
     ]
   }
 ];window.WEB_APP=true</script>
@@ -1226,9 +1234,11 @@ const MS = [["kg", "Gewicht", "kg", "Ziel Gewicht (kg)"], ["reps", "Wiederholung
 const msOf = ex => ex.group === "frei" && ex.ms && ex.ms.length ? ex.ms : ["kg", "reps"];
 const volEx = ex => { const m = msOf(ex); return m.indexOf("kg") >= 0 && m.indexOf("reps") >= 0; };   // bewegtes Gewicht nur mit Gewicht und Wiederholungen
 const setTxt = s => [s.kg != null ? num(s.kg) + " kg" : "", s.reps != null ? s.reps + (s.kg != null ? "" : " Wdh.") : "", s.min ? num(s.min) + " min" : "", s.kcal ? s.kcal + " kcal" : ""].filter(Boolean).join(" · ") + (s.uni ? " <small>je Seite</small>" : "");
+const zielOf = ex => { const m = msOf(ex), d = m.join() === "kg,reps", v = k => k === "reps" ? ex.reps : ex[k] || 0;
+  return m.filter(k => d || v(k) > 0).map(k => k === "kg" ? num(ex.kg) + " kg" : k === "reps" ? ex.reps + (d ? " Reps" : " Wdh.") : num(v(k)) + " " + k); };
 const sumOf = (e, k) => ((e && e.sets) || []).reduce((t, x) => t + (Number(x[k]) || 0), 0);
 function target(ex) {
-  if (ex.kind === "kraft") { const m = msOf(ex); return m.join() === "kg,reps" ? num(ex.kg) + " kg · " + ex.reps + " × " + ex.sets : m.map(k => k === "kg" ? num(ex.kg) + " kg" : k === "reps" ? ex.reps + " Wdh." : num(ex[k] || 0) + " " + k).join(" · ") + " × " + ex.sets; }
+  if (ex.kind === "kraft") { const m = msOf(ex); return m.join() === "kg,reps" ? num(ex.kg) + " kg · " + ex.reps + " × " + ex.sets : (zielOf(ex).join(" · ") || "Sätze") + " × " + ex.sets; }
   const p = [];
   if (ex.track !== "kcal" && ex.min > 0) p.push(ex.min + " min");
   if (ex.track !== "dauer" && ex.kcal > 0) p.push(ex.kcal + " kcal");
@@ -1429,7 +1439,7 @@ VIEWS.ex = () => {
     // Notiz zur Übung, gleicher Stil wie „Trainiert“, gilt für alle künftigen Tage (Ben, 2026-12-02)
     '<label class="trains"><span class="label">Notiz</span><textarea class="notein" data-note rows="1" placeholder="Antippen und schreiben" aria-label="Notiz zu ' + esc(ex.name) + '">' + esc(ex.note || "") + '</textarea></label>';
   const side = '<aside class="side" aria-label="Ziel und letztes Mal"><div class="panel"><span class="label">Ziel</span>' + (ex.kind === "kraft"
-    ? msOf(ex).map((k, i) => '<span class="' + (i ? 'small' : 'num v') + '">' + (k === "kg" ? num(ex.kg) + ' kg' : k === "reps" ? ex.reps + ' Reps' : num(ex[k] || 0) + ' ' + k) + '</span>').join("") + '<span class="small">' + ex.sets + ' Sätze</span>'
+    ? zielOf(ex).map((t, i) => '<span class="' + (i ? 'small' : 'num v') + '">' + t + '</span>').join("") + '<span class="' + (zielOf(ex).length ? 'small' : 'num v') + '">' + ex.sets + ' Sätze</span>'
     : (ex.track !== "kcal" && ex.min > 0 ? '<span class="num v">' + ex.min + ' min</span>' : '') + (ex.track !== "dauer" && ex.kcal > 0 ? '<span class="num ' + (ex.track === "kcal" ? 'v' : 'small') + '" style="font-size:' + (ex.track === "kcal" ? '28px' : '18px') + '">' + ex.kcal + ' kcal</span>' : '') + (target(ex) === "ohne Ziel" ? '<span class="small muted">Ohne Ziel</span>' : '')) +
     '<button class="btn ghost" style="min-height:40px;font-size:14px;margin-top:8px" data-act="edit">Ziel ändern</button></div>' +
     '<div class="panel"><span class="label">Letztes Mal</span>' + (last ? '<span class="small muted">' + fmt(last.ds) + '</span>' + (ex.kind === "kraft"
@@ -2209,6 +2219,22 @@ const REC = [[1, "Täglich"], [2, "Alle 2 Tage"], [3, "Alle 3 Tage"], [7, "Jede 
 // Start einer Wiederholung frühestens heute; Wochen-Abstände bleiben auf demselben Wochentag
 function recStart(ds, every) { const t = today(); if (ds >= t) return ds; if (every % 7) return t; let d = ds; while (d < t) d = addDays(d, 7); return d; }
 const recName = n => (REC.find(r => r[0] === n) || [0, "Alle " + n + " Tage"])[1];
+// Alle markierten Übungen des Formulars in den Tag (Kardio-Vorschläge „k:Name“ werden angelegt, falls nötig). Gibt die Namen zurück.
+function addSel(f) {
+  const names = [];
+  (f.sel || []).forEach(k => {
+    let id = k;
+    if (k.indexOf("k:") === 0) {   // nie das Beispiel nehmen: „Beispiele entfernen“ löscht es samt Einträgen
+      id = Object.keys(st.ex).find(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === k.slice(2));
+      if (!id) { id = uid(); st.ex[id] = { name: k.slice(2), kind: "kardio", track: "dauer", min: 30, kcal: 0 }; }
+    }
+    if (!st.ex[id]) return;
+    addToDay(ui.ds, id, f.scope); names.push(st.ex[id].name);
+  });
+  f.sel = [];
+  return names;
+}
+const plusSel = n => n ? (n === 1 ? " + 1 Übung" : " + " + n + " Übungen") : "";
 function addToDay(ds, id, scope) {
   if (st.ex[id]) st.ex[id].used = Date.now();   // für „Zuletzt benutzt“
   if (dayRaw(st, ds).indexOf(id) >= 0) return;
@@ -2357,16 +2383,7 @@ const ACT = {
     render(); const b = document.querySelectorAll('#p-mid [data-act="selx"]')[at]; if (b) b.focus({ preventScroll: true });
   },
   addsel: () => {
-    const undo = snapshot(), f = ui.f, names = [];
-    f.sel.forEach(k => {
-      let id = k;
-      if (k.indexOf("k:") === 0) {   // Kardio-Vorschlag: vorhandene Übung nehmen, sonst anlegen; nie das Beispiel, „Beispiele entfernen“ löscht es samt Einträgen
-        id = Object.keys(st.ex).find(x => okEx(st, x) && !st.ex[x].sample && st.ex[x].kind === "kardio" && st.ex[x].name === k.slice(2));
-        if (!id) { id = uid(); st.ex[id] = { name: k.slice(2), kind: "kardio", track: "dauer", min: 30, kcal: 0 }; }
-      }
-      if (!st.ex[id]) return;
-      addToDay(ui.ds, id, f.scope); names.push(st.ex[id].name);
-    });
+    const undo = snapshot(), names = addSel(ui.f);
     save(); back(); toast(names.length === 1 ? names[0] + " hinzugefügt" : names.length + " Übungen hinzugefügt", undo);
   },
   msx: d => {
@@ -2396,10 +2413,11 @@ const ACT = {
       const sp = f.pick && splitOf(st, f.pick);
       if (!sp) return fail("Bitte wähle einen Split oder eine Muskelgruppe.");
       addToDay(ui.ds, "s:" + sp.key, f.scope);
-      save(); back(); toast(sp.name + " geplant"); return;
+      const more = addSel(f).length;
+      save(); back(); toast(sp.name + " geplant" + plusSel(more)); return;
     }
     if (!name) return fail("Bitte gib der Übung einen Namen.");
-    let fields;
+    let fields, more = 0;
     if (ex.kind === "kraft") {
       if (edit) f.group = ex.group;   // Gruppe ändert nur das Schild oben rechts
       if (!f.group) return fail("Bitte wähle eine Muskelgruppe.");
@@ -2413,10 +2431,10 @@ const ACT = {
     if (edit) { const nt = (f.note || "").trim(); if (nt) ex.note = nt; else delete ex.note; }
     if (!edit) {
       const id = uid(); st.ex[id] = ex;
-      if (ui.lib) ex.used = Date.now(); else addToDay(ui.ds, id, f.scope);
+      if (ui.lib) ex.used = Date.now(); else { addToDay(ui.ds, id, f.scope); more = addSel(f).length; }
       if (ex.kind === "kraft" && st.cat[ex.group] && st.cat[ex.group].indexOf(id) < 0) st.cat[ex.group].push(id);   // auch unter Splits bearbeiten wählbar
     }
-    save(); back(); toast(edit ? "Gespeichert" : name + " angelegt");
+    save(); back(); toast(edit ? "Gespeichert" : name + " angelegt" + plusSel(more));
   },
   // Eine freie Übung oder eine ganze Session aus dem Tag nehmen (ein Split als Verweis, Freies Training und Kardio als ihre Übungen)
   remove: d => {
