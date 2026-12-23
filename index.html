@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mTidnLB0plRosbZgkhjgpGpmGNLUcGxaov+qYNxDoHw=' 'sha256-LtRoYJG2++ReH/XQIv2fKO4KUBItD8Ey1jdGxnuukks=' 'sha256-ft3iADKsjpdiVxyWx/pHztPkxF9BkMWPyGSJSvxe8xs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
 <meta name="claude:search" content="Trainingsplaner für Kraft, freies Training und Kardio: Woche planen, Sätze mit Gewicht und Wiederholungen eintragen, Splits verwalten und den Fortschritt je Übung in Diagrammen sehen.">
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.2";window.WEB_CODE=57;window.WEB_NOTES=["Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"];window.WEB_PATCH=[
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.3";window.WEB_CODE=58;window.WEB_NOTES=["Sicherheit: Eingefügte Pläne und Sicherungen von anderen können keinen versteckten Code mehr ausführen"];window.WEB_PATCH=[
   {
     "code": 1,
     "name": "1.0",
@@ -480,6 +480,13 @@
     "notes": [
       "Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"
     ]
+  },
+  {
+    "code": 58,
+    "name": "1.21.3",
+    "notes": [
+      "Sicherheit: Eingefügte Pläne und Sicherungen von anderen können keinen versteckten Code mehr ausführen"
+    ]
   }
 ];window.WEB_APP=true</script>
 <style>
@@ -853,8 +860,21 @@ function defaultPicks(names, groups) {
   groups.forEach(g => (CATALOG[g] || "").split("|").forEach(n => { if (n[0] !== "*") return; const id = names[n.slice(1).toLowerCase()]; if (id && out.indexOf(id) < 0) out.push(id); }));
   return out;
 }
+// Eingefügtes (Sicherung, App-Code) kann von Fremden kommen: Zeichen, mit denen Text zu HTML würde, durch gleich aussehende ersetzen, auch in Schlüsseln.
+const plain = s => s.replace(/[<>"]/g, c => ({ "<": "‹", ">": "›", '"': "”" }[c]));
+function clean(v) {
+  if (typeof v === "string") return plain(v);
+  if (Array.isArray(v)) return v.map(clean);
+  if (!v || typeof v !== "object") return v;
+  const o = {};
+  Object.keys(v).forEach(k => { if (k !== "__proto__") o[plain(k)] = clean(v[k]); });
+  return o;
+}
+const okColor = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d;
 // Ältere Stände ergänzen: Arme wird Bizeps, Übungsliste und Splits anlegen. Gleichnamige vorhandene Übungen werden übernommen statt doppelt angelegt.
 function upgrade(s) {
+  for (const k in s.splits) if (s.splits[k].color) s.splits[k].color = okColor(s.splits[k].color, "");   // "" = Farbe des Standard-Splits
+  (s.coach || []).forEach(c => (c.weeks || []).forEach(w => w.forEach(d => d.forEach(x => { x.color = okColor(x.color, FREE.color); }))));
   for (const id in s.ex) if (s.ex[id].group === "arme") s.ex[id].group = "bizeps";
   if (s.reset && s.reset.arme) { s.reset.bizeps = s.reset.arme; delete s.reset.arme; }
   const byName = {};
@@ -881,7 +901,7 @@ function splitOf(s, key) {
   const d = s.splits && s.splits[key];
   if (!d) return null;
   const base = SPLITS.find(x => x.key === key) || {};
-  return { key: key, name: d.name || base.name, color: d.color || base.color, groups: d.groups, ids: d.ids.filter(id => okEx(s, id)), own: !!d.own };
+  return { key: key, name: d.name || base.name, color: d.color || base.color || FREE.color, groups: d.groups, ids: d.ids.filter(id => okEx(s, id)), own: !!d.own };
 }
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -1983,10 +2003,10 @@ function coachParse(t) {
   const m = String(t || "").replace(/\s/g, "").match(/TPLAN(2?):([A-Za-z0-9+/=]+)/);
   if (!m) return null;
   try {
-    const o = JSON.parse(decodeURIComponent(escape(atob(m[2]))));
+    const o = clean(JSON.parse(decodeURIComponent(escape(atob(m[2])))));
     if (!m[1]) return coachFix({ id: uid(), name: String(o.n || "Plan"), days: (o.d || []).map(d => ({ name: String(d.n || "Tag"), items: (d.i || []).map(x => ({ name: String(x[0] || ""), sets: String(x[1] || ""), reps: String(x[2] || ""), kg: String(x[3] || "") })) })) });
     const c = newCoach(); c.name = String(o.n || "Plan"); c.rhythm = o.r === 2 ? 2 : 1;
-    (o.w || []).slice(0, 2).forEach((wk, wi) => { c.weeks[wi] = week7().map((x, di) => (wk[di] || []).map(se => ({ name: String(se.name || ""), color: String(se.color || FREE.color), groups: (se.groups || []).map(String), ex: (se.ex || []).map(e => e.kind === "kardio" ? { name: String(e.name || ""), kind: "kardio", min: String(e.min || "") } : { name: String(e.name || ""), sets: String(e.sets || ""), reps: String(e.reps || ""), kg: String(e.kg || "") }) }))); });
+    (o.w || []).slice(0, 2).forEach((wk, wi) => { c.weeks[wi] = week7().map((x, di) => (wk[di] || []).map(se => ({ name: String(se.name || ""), color: okColor(se.color, FREE.color), groups: (se.groups || []).map(String), ex: (se.ex || []).map(e => e.kind === "kardio" ? { name: String(e.name || ""), kind: "kardio", min: String(e.min || "") } : { name: String(e.name || ""), sets: String(e.sets || ""), reps: String(e.reps || ""), kg: String(e.kg || "") }) }))); });
     return c;
   } catch (e) { return null; }
 }
@@ -2602,7 +2622,7 @@ const ACT = {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); else done(false);
   },
   import: () => {
-    let data = null; try { data = valid(JSON.parse($("#backup").value)); } catch (e) { }
+    let data = null; try { data = valid(clean(JSON.parse($("#backup").value))); } catch (e) { }
     if (!data) { ui.msg = "Das ist keine gültige Sicherung."; ui.backup = $("#backup").value; return render(); }
     sheet('<h2 class="cond h2">Sicherung einspielen?</h2><p class="muted">Alle Daten in dieser App werden durch die Sicherung ersetzt.</p><button class="btn danger" data-act="doimport">Ersetzen</button><button class="btn ghost" data-act="close">Abbrechen</button>');
     ui.pending = data;
