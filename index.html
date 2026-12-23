@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.1";window.WEB_CODE=56;window.WEB_NOTES=["Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag","Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"];window.WEB_PATCH=[
+<meta name="claude:search" content="Trainingsplaner für Kraft, freies Training und Kardio: Woche planen, Sätze mit Gewicht und Wiederholungen eintragen, Splits verwalten und den Fortschritt je Übung in Diagrammen sehen.">
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.2";window.WEB_CODE=57;window.WEB_NOTES=["Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"];window.WEB_PATCH=[
   {
     "code": 1,
     "name": "1.0",
@@ -471,6 +472,13 @@
     "notes": [
       "Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag",
       "Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"
+    ]
+  },
+  {
+    "code": 57,
+    "name": "1.21.2",
+    "notes": [
+      "Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"
     ]
   }
 ];window.WEB_APP=true</script>
@@ -1093,14 +1101,26 @@ function fitHeads() {
   });
 }
 window.addEventListener("resize", fitHeads);
+let progKey = "";
 function render() {
+  let same = false;
   charts.length = 0;
+  // Erst alle Stände lesen, dann alles schreiben: abwechselnd müsste der Browser jedes Mal neu rechnen
+  const read = PANES.map(id => { const el = document.getElementById(id), ob = el.querySelector(".orderbox"); return [el, el.scrollTop, ob ? ob.scrollTop : 0]; }), wheels = [];
   [VIEWS.week, VIEWS[ui.view] || VIEWS.day, VIEWS.progress].forEach((view, i) => {
-    const el = document.getElementById(PANES[i]), y = el.scrollTop;
-    const ob = el.querySelector(".orderbox"), oy = ob ? ob.scrollTop : 0;
-    el.innerHTML = view(); el.scrollTop = y; el.querySelectorAll(".wheel").forEach(setupWheel);
-    const ob2 = el.querySelector(".orderbox"); if (ob2) ob2.scrollTop = oy;
+    const el = read[i][0], n = charts.length, html = view();
+    // Fortschritt nur neu bauen, wenn sich Text oder Kurven geändert haben: die Diagramme waren bei jedem Antippen der größte Posten.
+    // Nur für die Übersicht: große Graphen lassen sich verschieben und stimmen danach nicht mehr mit dem letzten Aufbau überein.
+    if (i === 2) {
+      const key = prog.sel === "alle" ? today() + html + JSON.stringify(charts.slice(n)) : "";
+      same = !!key && key === progKey && !!el.querySelector("svg.graph") && !el.querySelector(".cmenu:not([hidden])");
+      progKey = key;
+      if (same) return;
+    }
+    el.innerHTML = html; wheels.push(...el.querySelectorAll(".wheel"));
   });
+  setupWheels(wheels);
+  read.forEach(([el, y, oy]) => { if (el.scrollTop !== y) el.scrollTop = y; const ob = el.querySelector(".orderbox"); if (ob) ob.scrollTop = oy; });
   let cv = $(".coachov");
   if (coach.open) {
     if (!cv) { cv = document.createElement("div"); cv.className = "coachov"; cv.setAttribute("role", "dialog"); cv.setAttribute("aria-modal", "true"); cv.setAttribute("aria-label", "Coach-Modus"); document.body.append(cv); }
@@ -1111,7 +1131,7 @@ function render() {
     if (!ov) { ov = document.createElement("div"); ov.className = "allg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Alle Graphen"); document.body.append(ov); }
     const oy = ov.scrollTop; ov.innerHTML = VIEWS.allgraphs(); ov.scrollTop = oy;
   } else if (ov) ov.remove();
-  drawCharts(); fitHeads();
+  drawCharts(same); fitHeads();
 }
 
 // Zoomen mit zwei Fingern aus (Ben, 2026-12-02). iPhone hält sich nicht an user-scalable=no, deshalb zusätzlich die Geste abfangen.
@@ -1174,15 +1194,20 @@ const KG_STEPS = [0.5, 1, 1.25, 2.5, 5];
 let popKg = false;
 const stepOf = k => k === "kg" ? (st.kgStep || 2.5) : WHEEL[k][0];
 const wheel = (input, key, big) => '<div class="wheel' + (big ? ' big' : '') + '" data-wheel="' + key + '"><div class="wheel-list" aria-hidden="true"></div>' + input + '</div>';
-function setupWheel(w) {
+const setupWheel = w => setupWheels([w]);
+function setupWheels(ws) {   // füllen, messen, stellen: ein Layout für alle Räder statt eins pro Rad
+  const at = ws.map(fillWheel), h = ws.map(w => w.firstChild.firstChild.offsetHeight);
+  ws.forEach((w, i) => { w.firstChild.scrollTop = w._target = at[i] * h[i]; });
+  ws.forEach((w, i) => markWheel(w, at[i]));
+}
+function fillWheel(w) {
   const list = w.firstChild, inp = w.querySelector("input"), v = toNum(inp.value), c = WHEEL[w.dataset.wheel], sp = stepOf(w.dataset.wheel), vals = [];
   for (let x = w.dataset.wheel === "sets" ? 1 : 0; x <= c[1] + 1e-9; x = Math.round((x + sp) * 100) / 100) vals.push(x);
   if (vals.indexOf(v) < 0) { vals.push(v); vals.sort((a, b) => a - b); }   // getippte Zahl außerhalb des Rasters kommt dazu
   if (inp.value === "") inp.value = num(v);
   list.innerHTML = vals.map(x => '<div>' + num(x) + '</div>').join("");
   w._vals = vals;
-  list.scrollTop = w._target = vals.indexOf(v) * list.firstChild.offsetHeight;
-  markWheel(w, vals.indexOf(v));
+  return vals.indexOf(v);
 }
 // Die Zahl in der Mitte der Liste wird ausgeblendet, solange das Feld darüber sie zeigt. Sonst scheint sie auf dem iPhone durch (das Scrollfeld malt dort über dem Eingabefeld).
 function markWheel(w, i) { if (w._on) w._on.classList.remove("on"); w._on = w.firstChild.children[i] || null; if (w._on) w._on.classList.add("on"); }
@@ -1598,7 +1623,7 @@ const CK = I.check.replace("<svg", '<svg class="ck"');
 
 /* Graphen: rechts steht immer heute, das Raster wandert mit der Zeit nach links. Klein: 3 Monate, Raster ab 100. Groß: 4 Monate, Raster ab 50, mit dem Finger verschiebbar.
    graph() legt nur einen Platzhalter an, drawCharts() zeichnet nach render() in der echten Breite. Verschiebung in Tagen und Einheiten (prog.pan), damit Drehen oder Breite sie nicht ändern. */
-const DAY = 864e5, charts = [];
+const DAY = 864e5, charts = [], de = new Intl.NumberFormat("de-DE").format;
 function graph(lines, o) {   // o: { big, base: [klein, groß], label, id }
   const pts = [].concat.apply([], lines.map(l => l.pts));
   if (!pts.length) return '<p class="muted nodata">Noch keine Daten</p>';
@@ -1606,7 +1631,7 @@ function graph(lines, o) {   // o: { big, base: [klein, groß], label, id }
   o.lines = lines; o.pan = o.big ? (prog.pan[o.id] = prog.pan[o.id] || { d: 0, v: 0 }) : { d: 0, v: 0 };
   return '<span class="chart' + (o.big ? ' big' : '') + '" data-c="' + (charts.push(o) - 1) + '" role="img" aria-label="' + esc(o.label) + '"></span>';
 }
-function drawCharts() { document.querySelectorAll(".chart[data-c]").forEach(drawChart); }
+function drawCharts(skipProg) { document.querySelectorAll((skipProg === true ? ".pane:not(#p-prog) " : "") + ".chart[data-c]" + (skipProg === true ? ", .allg .chart[data-c], .coachov .chart[data-c]" : "")).forEach(drawChart); }
 function drawChart(el) {
   const c = charts[el.dataset.c], W = el.clientWidth, H = el.clientHeight;
   if (!c || !W) return;
@@ -1622,7 +1647,6 @@ function drawChart(el) {
   pan.d = Math.max(0, Math.min(pan.d, Math.max(0, (now - Math.min.apply(null, pts.map(p => p[0]))) / DAY - days + 10)));
   pan.v = Math.max(Math.max(vmin - hi, -lo), Math.min(pan.v, vmax - lo));
   const step = gridStep(base, upp, big ? 8 : 5), lstep = gridStep(step, upp, big ? 24 : 14), v0 = lo + pan.v, v1 = hi + pan.v;
-  const de = n => n.toLocaleString("de-DE");
   const unit = c.pct ? " %" : "", gap = big ? 6 : 5;   // gap: Tage Luft rechts, damit der letzte Punkt nicht am Rand klebt (Ben, 2026-11-29)
   const L = Math.ceil(String(de(Math.floor(v1 / lstep) * lstep) + unit).length * fs * .58) + 8, pw = W - L - R, ppd = pw / (days + gap);
   el._k = { ppd, upp };

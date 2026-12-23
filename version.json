@@ -1,4 +1,4 @@
-{"code":56,"name":"1.21.1","notes":["Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag","Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"],"hist":[
+{"code":57,"name":"1.21.2","notes":["Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"],"hist":[
   {
     "code": 1,
     "name": "1.0",
@@ -465,6 +465,13 @@
     "notes": [
       "Session planen: Markierte Übungen kommen auch mit „Übung anlegen“ oder „Split planen“ in den Tag",
       "Freies Training: Ziele ohne Wert (0) werden nicht mehr angezeigt"
+    ]
+  },
+  {
+    "code": 57,
+    "name": "1.21.2",
+    "notes": [
+      "Schneller: Antippen und Wochenwechsel reagieren etwa doppelt so schnell"
     ]
   }
 ]}
