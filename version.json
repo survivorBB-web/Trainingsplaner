@@ -1,4 +1,4 @@
-{"code":58,"name":"1.21.3","notes":["Sicherheit: Eingefügte Pläne und Sicherungen von anderen können keinen versteckten Code mehr ausführen"],"hist":[
+{"code":59,"name":"1.21.4","notes":["Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen","Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten","Kann die App nicht speichern, sagt sie es dir jetzt"],"hist":[
   {
     "code": 1,
     "name": "1.0",
@@ -480,5 +480,10 @@
     "notes": [
       "Sicherheit: Eingefügte Pläne und Sicherungen von anderen können keinen versteckten Code mehr ausführen"
     ]
-  }
+  },
+  { "code": 59, "name": "1.21.4", "notes": [
+    "Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen",
+    "Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten",
+    "Kann die App nicht speichern, sagt sie es dir jetzt"
+  ] }
 ]}
