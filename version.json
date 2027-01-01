@@ -1,4 +1,4 @@
-{"code":59,"name":"1.21.4","notes":["Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen","Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten","Kann die App nicht speichern, sagt sie es dir jetzt"],"hist":[
+{"code":60,"name":"1.22","notes":["Alles bewegt sich weicher: Wochen und Seiten gleiten, gespeicherte Sätze kommen aus dem Knopf","Fortschritt wächst sichtbar, Graphen zeichnen sich","Neu im Zahnrad: „Weniger Bewegung“ schaltet das ab"],"hist":[
   {
     "code": 1,
     "name": "1.0",
@@ -485,5 +485,10 @@
     "Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen",
     "Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten",
     "Kann die App nicht speichern, sagt sie es dir jetzt"
+  ] },
+  { "code": 60, "name": "1.22", "notes": [
+    "Alles bewegt sich weicher: Wochen und Seiten gleiten, gespeicherte Sätze kommen aus dem Knopf",
+    "Fortschritt wächst sichtbar, Graphen zeichnen sich",
+    "Neu im Zahnrad: „Weniger Bewegung“ schaltet das ab"
   ] }
 ]}

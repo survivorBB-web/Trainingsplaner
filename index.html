@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1rTdvkklF+yCXVhcyxeBEzC2o3HAAAVFZFhwt5Z1Euc=' 'sha256-1FCx8dXsx7IStJh0bdjBWAKYq/sCRLuNLr2UzRo1x6k=' 'sha256-ft3iADKsjpdiVxyWx/pHztPkxF9BkMWPyGSJSvxe8xs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sdojugUuoxxuP0INPpjluaDjP38+EuG0vcf8Mvaq4wo=' 'sha256-5jkCeAlFifEMmmoeGXg95qXskP9E+JmO1vD9Pow1cBY=' 'sha256-ft3iADKsjpdiVxyWx/pHztPkxF9BkMWPyGSJSvxe8xs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trainingsplaner</title>
 <meta name="claude:search" content="Trainingsplaner für Kraft, freies Training und Kardio: Woche planen, Sätze mit Gewicht und Wiederholungen eintragen, Splits verwalten und den Fortschritt je Übung in Diagrammen sehen.">
-<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.21.4";window.WEB_CODE=59;window.WEB_NOTES=["Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen","Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten","Kann die App nicht speichern, sagt sie es dir jetzt"];window.WEB_PATCH=[
+<style>@font-face{font-family:"Barlow";src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}@font-face{font-family:"Barlow";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:"Barlow Condensed";src:url(barlowcond-700.woff2) format("woff2");font-weight:700;font-display:swap}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainingsplaner"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121110"><script>window.WEB_VERSION="1.22";window.WEB_CODE=60;window.WEB_NOTES=["Alles bewegt sich weicher: Wochen und Seiten gleiten, gespeicherte Sätze kommen aus dem Knopf","Fortschritt wächst sichtbar, Graphen zeichnen sich","Neu im Zahnrad: „Weniger Bewegung“ schaltet das ab"];window.WEB_PATCH=[
   {
     "code": 1,
     "name": "1.0",
@@ -492,6 +492,11 @@
     "Das ✕ zum Entfernen einer Übung ist auch auf schmalen Handys ganz zu sehen",
     "Große Handyschrift: Knöpfe und Namen werden nicht mehr abgeschnitten",
     "Kann die App nicht speichern, sagt sie es dir jetzt"
+  ] },
+  { "code": 60, "name": "1.22", "notes": [
+    "Alles bewegt sich weicher: Wochen und Seiten gleiten, gespeicherte Sätze kommen aus dem Knopf",
+    "Fortschritt wächst sichtbar, Graphen zeichnen sich",
+    "Neu im Zahnrad: „Weniger Bewegung“ schaltet das ab"
   ] }
 ];window.WEB_APP=true</script>
 <style>
@@ -556,7 +561,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .head button.chip svg{width:14px;height:14px}
 .row{display:flex;gap:8px;align-items:center}
 .icon{width:48px;height:48px;border:none;border-radius:10px;background:var(--raise);display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
-.icon:active,.btn:active,.item:active,.tile:active{transform:scale(.97)}
 .weekbar{display:flex;align-items:center;gap:8px}
 .weekbar p{flex:1;text-align:center}
 .weekbar .icon{width:44px;height:44px}
@@ -565,7 +569,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tile .cond{font-size:13px;line-height:1.1}
 .tile .num{font-size:24px;line-height:1.05}
 .tile.today{outline:2px solid var(--kraft);outline-offset:2px}
-.tile.sel{box-shadow:inset 0 -4px 0 var(--ink)}
+/* Strich, Tab und Auswahl sind eigene Teile (::before), damit sie zum neuen Platz gleiten können */
+.tiles,.tabs{position:relative}
+.tile{position:relative}.tile.sel{z-index:1}
+.tile.sel::before{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 -4px 0 var(--ink)}
 .wtoggle{height:32px;margin:-10px 0 -6px;border:none;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
 .wtoggle svg{transition:transform .2s;transform:rotate(180deg)}   /* Bens Wunsch: zu = Pfeil nach oben, offen = nach unten */
 .wtoggle[aria-expanded="true"] svg{transform:none}
@@ -595,9 +602,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .exrow .icon{height:auto;min-height:48px;background:var(--surface);color:var(--muted)}
 .btn.slim{min-height:44px;font-size:16px}
 .btn.ghost.on{border-color:var(--kraft);background:var(--sel-bg);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--kraft)}
-.coachov,.allg{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
+.coachov,.allg,.coachov-fort,.allg-fort{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;
   padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-@media (display-mode:standalone){.coachov,.allg{padding-top:calc(max(20px,env(safe-area-inset-top,0px)) + 24px)}}
+@media (display-mode:standalone){.coachov,.allg,.coachov-fort,.allg-fort{padding-top:calc(max(20px,env(safe-area-inset-top,0px)) + 24px)}}
 .allbox{display:flex;flex-direction:column;gap:8px}
 .allg .chart.big{height:min(62vh,560px);height:min(62dvh,560px)}
 .glegend{display:flex;flex-wrap:wrap;gap:6px}
@@ -640,6 +647,7 @@ button.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-widt
 .side{display:flex;flex-direction:column;gap:10px}
 .side .panel{padding:12px;gap:2px;flex:1}
 .side .v{font-size:28px;line-height:1.05}
+.sets,.list,.track{position:relative}
 .sets{display:flex;flex-wrap:wrap;gap:8px}
 .setchip{display:flex;align-items:center;gap:6px;height:40px;padding:0 2px 0 12px;border-radius:8px;background:var(--surface)}
 .setchip .num{font-size:18px}
@@ -647,7 +655,8 @@ button.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-widt
 .setchip .x svg{width:18px;height:18px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tab{flex-shrink:0;height:40px;padding:0 12px;border:none;border-radius:8px;background:var(--raise);font-size:15px;display:flex;align-items:center;gap:6px}
-.tab[aria-selected="true"]{background:var(--kraft);color:var(--on-accent)}
+.tab[aria-selected="true"]{position:relative;z-index:1;color:var(--on-accent)}
+.tab[aria-selected="true"]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--kraft)}
 .dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
 .grow{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:10px;background:var(--surface);border:none;width:100%;text-align:left}
 .grow .gname{width:max(112px,6em);flex-shrink:0;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:16px;line-height:1.1;display:flex;align-items:center;gap:8px}
@@ -725,7 +734,7 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .tab .ck{width:16px;height:16px;margin-right:-2px}
 .selbar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:6px;padding:10px 0 12px;background:var(--bg);border-top:1px solid var(--line)}
 .selbar p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.coachov>*{width:100%;max-width:720px;margin-inline:auto}
+.coachov>*,.coachov-fort>*{width:100%;max-width:720px;margin-inline:auto}
 .cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cday{min-height:86px;border:none;border-radius:8px;background:var(--surface);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 3px;color:inherit}
 .cday .cond{font-size:13px;text-align:center}
@@ -783,22 +792,24 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .msg{color:var(--accent-ink);font-size:14px;min-height:21px}
-.sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-wrap,.sheet-wrap-fort{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{background:var(--surface);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:10px;display:flex;align-items:center;gap:12px;z-index:20;width:max-content;max-width:calc(100% - 32px);font-weight:500}
-.toast button{border:none;background:transparent;color:var(--toast-act);font-weight:700;min-height:40px;padding:0 10px}
+.toast,.toast-fort{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:10px;display:flex;align-items:center;gap:12px;z-index:20;width:max-content;max-width:calc(100% - 32px);font-weight:500}
+.toast button,.toast-fort button{border:none;background:transparent;color:var(--toast-act);font-weight:700;min-height:40px;padding:0 10px}
 .empty{color:var(--muted)}
 .sep{height:1px;background:var(--line);margin:4px 0}
 /* Zahnrad-Menü wie beim Tagesplaner */
 .icon{position:relative}
 .badge{background:#E5484D;color:#fff;border-radius:999px;min-width:18px;height:18px;font:700 11px/18px system-ui,sans-serif;text-align:center;padding:0 5px}
 .icon .badge{position:absolute;top:-5px;right:-5px}
-.pop{position:fixed;z-index:15;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+.pop,.pop-fort{position:fixed;z-index:15;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 18px 40px -12px var(--shadow);padding:14px;display:flex;flex-direction:column;gap:8px}
 .pop .label{margin-top:6px}
 .segctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--raise);padding:4px;border-radius:10px}
 .segctl button{border:none;background:transparent;min-height:40px;border-radius:8px;font-weight:600}
-.segctl button[aria-pressed="true"]{background:var(--kraft);color:var(--on-accent)}
+.segctl{isolation:isolate}.segctl button{position:relative;z-index:1}
+.segctl button[aria-pressed="true"]{z-index:0;color:var(--on-accent)}
+.segctl button[aria-pressed="true"]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--kraft)}
 .soft{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
 .check input{width:22px;height:22px;accent-color:var(--kraft)}
@@ -809,9 +820,66 @@ textarea.input{height:120px;padding:10px;font:12px/1.4 ui-monospace,Consolas,mon
 .item .name:has(.tagx){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
 @container (max-width:240px){.exrow .item{flex-wrap:wrap}.exrow .item .col{flex-basis:96px}}
 .item .name .tagx{margin-left:0}   /* passt das Schild nicht daneben, rutscht es unter den Namen */
-.tour{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin-inline:auto;max-width:440px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;background:var(--surface);border:2px solid var(--kraft);
+.tour,.tour-fort{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin-inline:auto;max-width:440px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;background:var(--surface);border:2px solid var(--kraft);
   border-radius:16px;padding:16px;z-index:18;box-shadow:0 18px 40px -12px var(--shadow);display:flex;flex-direction:column;gap:10px}
 .pane.focus{outline:3px solid var(--kraft);outline-offset:-3px}
+
+/* Premium-Feinheiten: Alles antwortet weich auf Maus und Finger. Was beim Zeichnen gleitet, steht im Skript unter FEIN */
+:root{--weich:cubic-bezier(.16,1,.3,1);--feder:cubic-bezier(.34,1.5,.64,1)}
+:where(button,a,.card,.input,.choice>span,.setchip,.icon,.btn,.soft,.item,.tile,.tab,.chip,.cbtn){transition:background-color .24s,color .24s,border-color .24s,box-shadow .28s,filter .24s,opacity .24s,scale .4s var(--feder),translate .4s var(--feder)}
+:where(button,a) svg{transition:translate .4s var(--feder),rotate .55s var(--weich),scale .4s var(--feder)}
+.tile{transition:translate .35s var(--weich),scale .4s var(--feder),filter .24s}
+button:active,.soft:active{scale:.95;transition-duration:.09s}
+.item:active,.grow:active,.obtn:active,.cbtn:active{scale:.98}
+.wheel-list>div{transition:color .2s}
+.switch .track{transition:background-color .3s}
+@media (hover:hover){
+  .icon:hover,.soft:hover,.segctl button:not([aria-pressed="true"]):hover,.tab:not([aria-selected="true"]):hover{filter:brightness(1.14)}
+  .item:hover,.grow:hover,.cday:hover{filter:brightness(1.1)}
+  .item:hover{translate:3px 0}
+  .btn:hover{translate:0 -2px;box-shadow:0 10px 22px -10px var(--shadow)}
+  .btn.ghost:hover{border-color:var(--kraft);box-shadow:none}
+  .btn.ghost.on:hover{box-shadow:inset 0 0 0 1px var(--kraft)}
+  .tapcard:hover{box-shadow:inset 0 0 0 1px var(--line)}
+  .chip:is(button):hover,.choice:hover>span,.setchip:hover{filter:brightness(1.1)}
+  .wtoggle:hover{color:var(--ink)}.wtoggle:hover svg{translate:0 3px}
+  #set-btn:hover svg{rotate:60deg}
+  [data-act="back"]:hover svg,[data-act="week"][data-d="-1"]:hover svg,[data-key="alle"].icon:hover svg{translate:-3px 0}
+  [data-act="week"][data-d="1"]:hover svg{translate:3px 0}
+  [data-act="step"]:hover svg,[data-act="allgraphs"]:hover svg{scale:1.18}
+  [data-act="delset"]:hover svg,[data-act="remove"].icon:hover svg,[data-act="close"]:hover svg{rotate:90deg}
+  .btn:hover svg{scale:1.12}
+}
+:root[data-theme="light"] :is(.icon,.soft,.item,.grow,.cday,.tab,.segctl button,.chip,.setchip):hover{filter:brightness(.96)}
+/* Fenster kommen von ihrem Platz und gehen dorthin zurück */
+.pop{animation:wachs .36s var(--weich) backwards;transform-origin:calc(100% - 24px) -10px}
+.pop-fort{transform-origin:calc(100% - 24px) -10px}
+@keyframes wachs{from{opacity:0;scale:.88}}
+.sheet-wrap{animation:blende .25s}
+.sheet-wrap:not(.da) .sheet{animation:hoch .46s var(--weich)}
+.sheet-wrap.da{animation:none}
+@keyframes blende{from{opacity:0}}
+@keyframes hoch{from{translate:0 100%}}
+.toast{animation:toast .45s var(--weich) backwards}
+@keyframes toast{from{opacity:0;translate:0 28px;scale:.96}}
+.tour{animation:toast .5s var(--weich) backwards}
+.coachov,.allg{animation:seite .42s var(--weich)}
+@keyframes seite{from{opacity:0;translate:0 48px}}
+.cmenu{animation:klapp .3s var(--weich) backwards;transform-origin:50% 0}
+@keyframes klapp{from{opacity:0;scale:1 .8;translate:0 -6px}}
+/* Was seitlich hereinkommt, darf keinen Scrollbalken aufblitzen lassen */
+.pane{overflow-x:hidden}
+/* Alte Seite, während sie hinausgeht */
+.geist{position:absolute;left:0;right:0;overflow:hidden;padding:inherit;display:flex;flex-direction:column;gap:16px}
+.graph clipPath rect{transform-box:fill-box;transform-origin:left}
+/* Ziffern rollen */
+.rz{position:relative;display:inline-block;overflow:clip;overflow-clip-margin:.05em}
+.rz i{display:inline-block;font-style:normal;animation:rz-ein .55s var(--weich)}
+.rz::after{content:attr(data-a);position:absolute;left:0;top:0;animation:rz-aus .55s var(--weich) forwards}
+@keyframes rz-ein{from{translate:0 105%;opacity:0}}
+@keyframes rz-aus{to{translate:0 -105%;opacity:0}}
+/* Eigener Schalter im Zahnrad */
+.ruhig *,.ruhig *::before,.ruhig *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -1054,6 +1122,150 @@ const kv = {
   get(k, d) { try { const v = native ? native.get(k) : localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { const s = JSON.stringify(v); if (native) return native.set(k, s) !== false; localStorage.setItem(k, s); return true; } catch (e) { return false; } }
 };
+/*FEIN*/
+/* Premium-Feinheiten (Ben, 2026-12-31, Regel G71). Vor jedem Zeichnen merkt sich gleite() Plätze, Haken und Zahlen, kurz vor dem nächsten Bild
+   gleitet alles vom alten Stand zum neuen. Der Baustein ist in Tagesplaner und Trainingsplaner wortgleich, nur FEIN (was sich bewegt) ist je App anders.
+   Windows „weniger Bewegung“ zählt hier bewusst nicht, abschalten kann man es mit dem eigenen Schalter. */
+const WEICH = "cubic-bezier(.16,1,.3,1)", FEDER = "cubic-bezier(.34,1.5,.64,1)";
+/** @typedef {{ name: string, box: string, ganz?: boolean, stand: () => { k: string, n: number }, alt?: { k: string, n: number } }} FeinSeite */
+/** @typedef {{ box: string, el: string, name: (e: HTMLElement) => string, seite?: string, geist?: boolean, groesse?: boolean, von?: boolean, neu?: string, fertig?: (e: HTMLElement) => boolean, lohn?: (e: HTMLElement, fertig: boolean) => void }} FeinTeil */
+/** @type {{ seiten: FeinSeite[], teile: FeinTeil[], marken: [string, string][], texte: [string, string][], nachher: ((alt: any, w: Record<string, number>, erst: boolean) => void)[], vorher: (() => any) }} */
+const FEIN = { seiten: [], teile: [], marken: [], texte: [], nachher: [], vorher: () => null };
+let ruhig = false, feinErst = true;
+/** @type {any} */ let feinAlt = null;
+/** @type {DOMRect | null} */ let feinVon = null;
+/** @param {boolean} v */
+function setRuhig(v) { ruhig = v; document.documentElement.classList.toggle("ruhig", v); }
+/** @param {Element | null | undefined} el @param {Keyframe[]} bilder @param {KeyframeAnimationOptions} [o] */
+const lauf = (el, bilder, o) => ruhig || !el || !el.animate ? null : el.animate(bilder, { duration: 420, easing: WEICH, fill: "backwards", id: "fein", ...o });
+/** Platz eines Teils in seinem Behälter, samt laufender Bewegung. @param {Element} el @param {Element} box */
+function feinPlatz(el, box) { const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }
+/** Ein Kasten wird an Besitzer oder Namen wiedererkannt, die Nummer allein verrutscht, sobald ein anderer dazukommt. @param {Element} box @param {number} i */
+const feinKasten = (box, i) => box.parentElement?.closest("[data-id]")?.getAttribute("data-id") || (box.getAttribute("aria-label") || i + "").replace(box.hasAttribute("aria-label") ? /\d+/g : "", "");   // „1 von 2 erledigt“ bleibt derselbe Kasten
+/** Alle Treffer außer stillen Abbildern. @param {string} wo @returns {HTMLElement[]} */
+const feinAlle = wo => /** @type {HTMLElement[]} */ ([...document.querySelectorAll(wo)]).filter(el => !el.closest("[inert]"));
+function feinMerke() {
+  /** @type {Map<string, any>} */ const teile = new Map();
+  /** @type {Map<string, any>} */ const marken = new Map();
+  /** @type {Map<string, string>} */ const texte = new Map();
+  FEIN.teile.forEach((t, nr) => feinAlle(t.box).forEach((box, j) => box.querySelectorAll(t.el).forEach(e => {
+    const el = /** @type {HTMLElement} */ (e), i = feinKasten(box, j), name = el.inert ? "" : t.name(el), r = name ? feinPlatz(el, box) : null;
+    if (!r || !r.w || !r.h) return;
+    let k = nr + "|" + i + "|" + name; while (teile.has(k)) k += "+";
+    teile.set(k, { el, box, t, i, r, op: el.getAnimations && el.getAnimations().length ? +getComputedStyle(el).opacity : 1, fertig: !!t.fertig && t.fertig(el) });
+  })));
+  FEIN.marken.forEach(([wo, an]) => feinAlle(wo).forEach((box, i) => {
+    const l = box.querySelectorAll(an);
+    if (l.length === 1) marken.set(wo + i + (box.getAttribute("aria-label") || ""), { el: l[0], box, r: feinPlatz(l[0], box) });
+  }));
+  FEIN.texte.forEach(([wo]) => feinAlle(wo).forEach((el, i) => { if (!el.querySelector(":not(.rz, .rz i)")) texte.set(wo + i, el.textContent || ""); }));
+  return { t: performance.now(), teile, marken, texte, eigen: FEIN.vorher(), seiten: FEIN.seiten.filter(s => s.ganz).map(s => { const p = document.querySelector(s.box); return { s, kinder: p ? [...p.children] : [], y: p ? p.scrollTop : 0 }; }) };
+}
+/** Vor jeder Änderung an der Seite aufrufen. Mehrere Aufrufe vor einem Bild zählen als einer. @param {DOMRect} [von] Neues kommt von hier */
+function gleite(von) {
+  if (von) feinVon = von;
+  if (feinAlt) return;
+  feinAlt = ruhig || document.hidden ? { t: -1 } : feinMerke();
+  requestAnimationFrame(feinLos);
+}
+function feinLos() {
+  const alt = feinAlt, von = feinVon, erst = feinErst;
+  /** @type {Record<string, number>} */ const w = {};
+  feinAlt = feinVon = null;
+  FEIN.seiten.forEach(s => { const neu = s.stand(); w[s.name] = s.alt && neu.k !== s.alt.k ? (neu.n < s.alt.n ? -1 : 1) : 0; s.alt = neu; });
+  feinErst = false;
+  if (performance.now() - alt.t > 600) return;   // ruhig, oder das Fenster war inzwischen nicht zu sehen
+  const neu = feinMerke();
+  /** @type {Map<Element, number>} */ const reihe = new Map();   // je Kasten einzeln nacheinander, sonst wartet die Woche auf alle Einträge
+  const ganz = new Set(FEIN.seiten.filter(s => s.ganz).map(s => s.name));
+  neu.teile.forEach((n, k) => {
+    const a = alt.teile.get(k), t = n.t, dir = t.seite ? w[t.seite] : 0, r = n.el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (dir && ganz.has(t.seite) && t.box !== FEIN.seiten.find(s => s.name === t.seite)?.box) return;   // gleitet schon mit seinem Kasten
+    if (!a || dir) {
+      const ab = t.von && von && !dir ? { opacity: .35, translate: (von.left - r.left) + "px " + (von.top - r.top) + "px" } : { opacity: 0, translate: dir ? dir * 44 + "px 0" : t.neu || "0 14px", scale: dir ? 1 : .95 };
+      const z = reihe.get(n.box) || 0; reihe.set(n.box, z + 1);
+      lauf(n.el, [{ offset: 0, ...ab }], { duration: dir ? 460 : 520, delay: Math.min(z, 10) * 28, easing: dir || von ? WEICH : FEDER });
+      return;
+    }
+    let p = a.r, q = n.r;
+    const weg = () => Math.abs(p.x - q.x) > .6 || Math.abs(p.y - q.y) > .6 || (t.groesse && (Math.abs(p.w - q.w) > .6 || Math.abs(p.h - q.h) > .6));
+    if (weg() && a.el === n.el) { n.el.getAnimations().forEach((/** @type {Animation} */ x) => { if (x.id === "fein") x.cancel(); }); q = feinPlatz(n.el, n.box); }   // dasselbe Teil ist noch unterwegs: ab hier neu
+    if ((weg() && Math.abs(p.y - q.y) < innerHeight) || (a.op < .99 && a.el !== n.el)) lauf(n.el, [{ offset: 0, translate: (p.x - q.x) + "px " + (p.y - q.y) + "px", ...(a.op < .99 && { opacity: a.op }), ...(t.groesse && { width: p.w + "px", height: p.h + "px" }) }], { duration: 480 });
+    if (a.fertig !== n.fertig && t.lohn) t.lohn(n.el, n.fertig);
+  });
+  // Was weg ist, geht sichtbar
+  alt.teile.forEach((/** @type {any} */ a, /** @type {string} */ k) => {
+    const dir = a.t.seite ? w[a.t.seite] : 0, box = feinAlle(a.t.box).find((b, j) => feinKasten(b, j) === a.i);
+    if (!a.t.geist || a.el.isConnected || !box || (dir && ganz.has(a.t.seite)) || (neu.teile.has(k) && !dir)) return;
+    const g = a.el, b = /** @type {HTMLElement} */ (box);
+    Object.assign(g.style, { position: "absolute", left: a.r.x - b.clientLeft + b.scrollLeft + "px", top: a.r.y - b.clientTop + b.scrollTop + "px", width: a.r.w + "px", height: a.r.h + "px", margin: "0", zIndex: "0" });
+    b.append(g); feinWeg(g, { opacity: 0, translate: dir ? dir * -44 + "px 0" : "0 0", scale: dir ? 1 : .9 }, 260);
+  });
+  // Ganze Seite: die alte geht hinaus, während die neue hereinkommt
+  alt.seiten.forEach((/** @type {any} */ a) => {
+    const p = document.querySelector(a.s.box), dir = w[a.s.name];
+    if (!p || !dir || !a.kinder.length || a.kinder[0].isConnected) return;
+    const g = document.createElement("div"); g.className = "geist"; g.append(...a.kinder); feinGeist(g);
+    Object.assign(g.style, { top: p.scrollTop + "px", height: p.clientHeight + "px" }); p.append(g); g.scrollTop = a.y;
+    feinWeg(g, { opacity: 0, translate: dir * -36 + "px 0" }, 240);
+  });
+  neu.marken.forEach((n, k) => {
+    const a = alt.marken.get(k); if (!a) return;
+    const o = a.r.y - n.r.y, l = a.r.x - n.r.x, r = n.r.x + n.r.w - a.r.x - a.r.w, u = n.r.y + n.r.h - a.r.y - a.r.h;
+    if (Math.abs(o) + Math.abs(l) + Math.abs(r) + Math.abs(u) > 1) lauf(n.el, [{ offset: 0, inset: o + "px " + r + "px " + u + "px " + l + "px" }], { pseudoElement: "::before", duration: 440 });
+    if (getComputedStyle(n.el).color !== getComputedStyle(n.box).color) lauf(n.el, [{ offset: 0, color: getComputedStyle(n.box).color }], { duration: 260 });   // die Schrift bleibt lesbar, bis die Marke da ist
+  });
+  FEIN.texte.forEach(([wo, seite]) => { if (!w[seite]) feinAlle(wo).forEach((el, i) => { const a = alt.texte.get(wo + i); if (a != null && a !== el.textContent && !el.firstElementChild) rolle(el, a); }); });
+  FEIN.nachher.forEach(f => f(alt.eigen, w, erst));
+}
+/** Nimmt einem alten Teil alles, woran Klicks, Vorleser und Suche es noch erkennen. @template {HTMLElement} T @param {T} g @returns {T} */
+function feinGeist(g) {
+  g.inert = true; g.setAttribute("aria-hidden", "true"); g.style.pointerEvents = "none";
+  [g, ...g.querySelectorAll("*")].forEach(e => [...e.attributes].forEach(x => { if (/^(id|name|for|role|aria-(?!hidden|pressed|checked|selected|expanded)|data-)/.test(x.name)) e.removeAttribute(x.name); }));
+  return g;
+}
+/** @param {HTMLElement} el @param {Keyframe} ziel @param {number} dauer */
+function feinWeg(el, ziel, dauer) {
+  feinGeist(el);
+  const a = lauf(el, [ziel], { duration: dauer, easing: "cubic-bezier(.4,0,.7,.2)", fill: "forwards" });
+  if (!a) { el.remove(); return; }
+  a.onfinish = a.oncancel = () => el.remove();
+  setTimeout(() => el.remove(), dauer + 400);   // falls das Fenster keine Bilder zeichnet
+}
+/** Ziffern rollen einzeln, von rechts gezählt. Andere Texte blenden über. @param {Element} el @param {string} alt */
+function rolle(el, alt) {
+  const neu = el.textContent || "", kern = (/** @type {string} */ s) => s.replace(/\d+/g, "#"), za = alt.match(/\d+/g);
+  if (ruhig) return;
+  if (!za || kern(alt) !== kern(neu) || neu.length > 60) { lauf(el, [{ offset: 0, opacity: 0, translate: "0 .5em" }], { duration: 360 }); return; }
+  let i = 0;
+  el.innerHTML = neu.split(/(\d+)/).map((t, j) => {
+    if (!(j % 2)) return esc(t);
+    const a = za[i++];
+    return [...t].map((c, n) => { const b = a[a.length - t.length + n] || ""; return b === c ? c : `<span class="rz" data-a="${b}"><i>${c}</i></span>`; }).join("");
+  }).join("");
+  setTimeout(() => { if (el.textContent === neu && el.querySelector(".rz")) el.textContent = neu; }, 650);
+}
+/** Haken zeichnet sich, das Kästchen federt. @param {Element | null} kasten */
+function hakeAb(kasten) {
+  const p = kasten && kasten.querySelector("path"); if (!p) return;
+  const l = Math.ceil(p.getTotalLength()) + 1;
+  lauf(p, [{ strokeDasharray: l + "", strokeDashoffset: l + "" }, { strokeDasharray: l + "", strokeDashoffset: "0" }], { duration: 380, delay: 90, easing: "cubic-bezier(.65,0,.35,1)" });
+  lauf(kasten, [{ offset: 0, scale: .6 }], { duration: 480, easing: FEDER });
+}
+/** Welle: unter der Maus am höchsten, die Nachbarn abfallend (G73). @param {string} wo @param {string} was @param {number} hoch */
+function welle(wo, was, hoch) {
+  /** @type {number | null} */ let x = null;
+  const los = () => { const box = document.querySelector(wo); if (box) box.querySelectorAll(was).forEach(e => { const el = /** @type {HTMLElement} */ (e), r = el.getBoundingClientRect(), d = x == null || ruhig ? 9 : Math.abs(x - r.left - r.width / 2) / r.width; el.style.translate = d < 2.4 ? "0 " + (-hoch * Math.pow(1 - d / 2.4, 1.5)).toFixed(1) + "px" : ""; }); };
+  document.addEventListener("pointermove", e => { const neu = e.pointerType === "mouse" && e.target instanceof Element && e.target.closest(wo) ? e.clientX : null; if (neu !== x) { x = neu; los(); } });
+  document.addEventListener("pointerleave", () => { x = null; los(); });
+  return los;   // nach dem Neuzeichnen aufrufen, sonst sackt die Welle ab
+}
+/*END FEIN*/
+setRuhig(kv.get("trainingsplaner.ruhig", false) === true);
+/** Ein Fenster verschwindet: Es heißt ab sofort anders, damit es niemand mehr für offen hält. @param {HTMLElement | null} el @param {Keyframe} ziel @param {number} [dauer] */
+function fort(el, ziel, dauer = 240) { if (!el) return; el.className = el.className.replace(/^[\w-]+/, "$&-fort"); feinWeg(el, ziel, dauer); }
+
 // Beim ersten Öffnen: zwei Beispielübungen für heute, mit drei alten Einträgen, damit man den Fortschritt sieht.
 function withSamples(s0) {
   const t = today(), wd = weekday(t);
@@ -1134,8 +1346,44 @@ function fitHeads() {
   });
 }
 window.addEventListener("resize", fitHeads);
+{
+  const datum = (/** @type {string} */ k) => +String(k || "0").replaceAll("-", "");
+  const offen = (/** @type {HTMLElement} */ el) => el.getAttribute("aria-expanded") === "true" || el.classList.contains("on");
+  // Pfeil dreht sich, Knopf leuchtet auf: beides entsteht beim Neuzeichnen neu und braucht den alten Stand
+  const wechsel = (/** @type {HTMLElement} */ el, /** @type {boolean} */ an) => el.hasAttribute("aria-expanded") ? lauf(el.querySelector("svg"), [{ offset: 0, rotate: an ? "180deg" : "-180deg" }]) : lauf(el, [{ offset: 0, backgroundColor: an ? "transparent" : "var(--sel-bg)" }]);
+  const stueck = (/** @type {HTMLElement} */ el) => el.classList[0] + "|" + (el.dataset.act ? el.dataset.act + (el.dataset.key || el.dataset.id || "") : el.getAttribute("aria-label") || "");
+  FEIN.seiten = [
+    { name: "woche", box: "#p-week", stand: () => ({ k: weekOff + "", n: weekOff }) },
+    { name: "mitte", box: "#p-mid", ganz: true, stand: () => ({ k: [ui.view, ui.ds, ui.id, ui.key, ui.part].join("|"), n: stack.length * 1e9 + datum(ui.ds) }) },
+    { name: "fort", box: "#p-prog", ganz: true, stand: () => ({ k: prog.sel, n: prog.sel === "alle" ? 0 : 1 }) },
+  ];
+  FEIN.teile = [
+    { box: "#p-week", el: ":scope > *", name: stueck, fertig: offen, lohn: wechsel },
+    { box: "#p-week .tiles", el: ".tile", name: el => el.dataset.ds || "", seite: "woche", geist: true },
+    { box: "#p-mid", el: ":scope > *", name: stueck, seite: "mitte", fertig: offen, lohn: wechsel },
+    { box: "#p-mid > .list", el: ":scope > *", name: el => el.dataset.id || el.querySelector("[data-id]")?.getAttribute("data-id") || "", geist: true,
+      fertig: el => !!el.querySelector(".status.ok"), lohn: (el, an) => { if (an) hakeAb(el.querySelector(".status svg")); } },
+    { box: "#p-mid .sets", el: ".setchip", name: el => el.querySelector(".num")?.textContent || "", von: true, geist: true },
+    { box: "#p-prog", el: ":scope > *", name: stueck, seite: "fort" },
+    { box: ".segs", el: ".seg", name: () => "s", fertig: el => el.classList.contains("done"), lohn: (el, an) => lauf(el, [{ offset: 0, boxShadow: "inset " + (an ? -el.offsetWidth : 0) + "px 0 0 var(--line)" }], { duration: 620 }) },
+    { box: ".switch .track", el: ".knob", name: () => "k" },
+    { box: ".pop", el: ":scope > *", name: el => el.className + (el.dataset.act || el.textContent) + (el.dataset.part || "") },
+  ];
+  FEIN.marken = [[".tiles", ".tile.sel"], [".tabs", '[aria-selected="true"]'], [".segctl", '[aria-pressed="true"]']];
+  FEIN.texte = [["#p-week .big .acc", ""], [".weekbar p", ""], ["#p-week .card > .small", ""], ["#p-mid .total .num", "mitte"], ["#p-mid .exgrid .panel:first-child > .label", "mitte"]];
+  const meldung = () => $("#p-mid .msg")?.textContent || "";
+  FEIN.vorher = () => ({ meldung: meldung(), schalter: [...document.querySelectorAll(".switch[data-act]")].map(x => x.getAttribute("aria-checked")).join() });
+  const welleWoche = welle("#p-week .tiles", ".tile", 9);
+  FEIN.nachher.push((alt, w, erst) => {
+    welleWoche();
+    if (meldung() && meldung() !== alt.meldung) lauf($("#p-mid .msg"), /geschafft|Gespeichert/.test(meldung()) ? [{ offset: 0, opacity: 0, translate: "0 10px" }] : [0, -7, 6, -4, 2, 0].map(x => ({ translate: x + "px 0" })), { duration: 420 });
+    // Linien zeichnen sich nur beim ersten Blick und beim Wechsel der Gruppe, nicht beim Verschieben
+    if (erst || w.fort) document.querySelectorAll("#p-prog .graph clipPath rect").forEach((r, i) => lauf(r, [{ offset: 0, scale: "0 1" }], { duration: 1000, delay: 160 + Math.min(i, 8) * 70 }));
+  });
+}
 let progKey = "";
 function render() {
+  gleite();
   let same = false;
   charts.length = 0;
   // Erst alle Stände lesen, dann alles schreiben: abwechselnd müsste der Browser jedes Mal neu rechnen
@@ -1158,12 +1406,12 @@ function render() {
   if (coach.open) {
     if (!cv) { cv = document.createElement("div"); cv.className = "coachov"; cv.setAttribute("role", "dialog"); cv.setAttribute("aria-modal", "true"); cv.setAttribute("aria-label", "Coach-Modus"); document.body.append(cv); }
     const cy = cv.scrollTop; cv.innerHTML = coachView(); cv.scrollTop = cy;
-  } else if (cv) cv.remove();
+  } else if (cv) fort(cv, { opacity: 0, translate: "0 48px" });
   let ov = $(".allg");
   if (prog.all) {
     if (!ov) { ov = document.createElement("div"); ov.className = "allg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Alle Graphen"); document.body.append(ov); }
     const oy = ov.scrollTop; ov.innerHTML = VIEWS.allgraphs(); ov.scrollTop = oy;
-  } else if (ov) ov.remove();
+  } else if (ov) fort(ov, { opacity: 0, translate: "0 48px" });
   drawCharts(same); fitHeads();
 }
 
@@ -1190,7 +1438,7 @@ function glide(to) {
   cancelAnimationFrame(glideRaf); clearTimeout(glideEnd);
   const from = deck.scrollLeft, d = to - from, dur = 420, t0 = performance.now();
   const done = () => { cancelAnimationFrame(glideRaf); clearTimeout(glideEnd); deck.scrollLeft = to; deck.style.scrollSnapType = ""; };
-  if (Math.abs(d) < 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+  if (Math.abs(d) < 1 || ruhig) { done(); return; }
   deck.style.scrollSnapType = "none";
   const step = now => { const p = Math.min(1, (now - t0) / dur); deck.scrollLeft = from + d * (1 - Math.pow(1 - p, 3)); if (p < 1) glideRaf = requestAnimationFrame(step); else done(); };
   glideRaf = requestAnimationFrame(step);
@@ -1200,7 +1448,7 @@ deck.addEventListener("touchstart", () => { if (deck.style.scrollSnapType) { can
 let raf = 0;
 function depth() {
   raf = 0;
-  const on = swipes() && window.innerWidth < 700, still = matchMedia("(prefers-reduced-motion: reduce)").matches, mid = deck.scrollLeft + deck.clientWidth / 2;
+  const on = swipes() && window.innerWidth < 700, still = ruhig, mid = deck.scrollLeft + deck.clientWidth / 2;
   PANES.forEach(id => {
     const p = document.getElementById(id);
     if (!on) {
@@ -2190,7 +2438,7 @@ if (app || webUpd) window.appUpdateInfo = body => {
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function popHtml() {
   let h = '<span class="label">Darstellung</span><div class="segctl" role="group" aria-label="Darstellung">' +
-    [["light", "Hell"], ["dark", "Dunkel"], ["", "Wie System"]].map(o => '<button data-act="theme" data-v="' + o[0] + '" aria-pressed="' + (themeChoice === o[0]) + '">' + o[1] + '</button>').join("") + '</div>';
+    [["light", "Hell"], ["dark", "Dunkel"], ["", "Wie System"]].map(o => '<button data-act="theme" data-v="' + o[0] + '" aria-pressed="' + (themeChoice === o[0]) + '">' + o[1] + '</button>').join("") + '</div><label class="check"><input type="checkbox" data-ruhig' + (ruhig ? ' checked' : '') + '>Weniger Bewegung</label>';
   h += '<span class="label">Benachrichtigungen</span>';
   if (native) {
     h += '<label class="check"><input type="checkbox" data-rm="on"' + (rm.on ? ' checked' : '') + '>Trainings-Erinnerung</label>';
@@ -2226,10 +2474,10 @@ function openPop() {
 }
 function closePop() {
   const p = $(".pop"); if (!p) return;
-  p.remove();
+  fort(p, { opacity: 0, scale: .9 }, 180);
   const b = document.getElementById("set-btn"); if (b) b.setAttribute("aria-expanded", "false");
 }
-function refreshPop() { const p = $(".pop"); if (p) { p.innerHTML = popHtml(); placePop(p); } }
+function refreshPop() { const p = $(".pop"); if (p) { gleite(); p.innerHTML = popHtml(); placePop(p); } }
 document.addEventListener("click", e => { if ($(".pop") && !e.target.closest(".pop, #set-btn")) closePop(); }, true);
 document.addEventListener("scroll", e => { if ($(".pop") && !(e.target.closest && e.target.closest(".pop, .wheel-list"))) closePop(); }, true);   // Räder stellen sich beim Zeichnen selbst ein, das soll das Menü nicht schließen
 window.addEventListener("resize", closePop);
@@ -2244,7 +2492,7 @@ const TOUR = [
 let tourAt = -1;
 function tour(i) {
   document.querySelectorAll(".pane.focus").forEach(p => p.classList.remove("focus"));
-  const old = $(".tour"); if (old) old.remove();
+  fort($(".tour"), { opacity: 0, translate: "0 16px" }, 180);
   if (i < 0 || i >= TOUR.length) { tourAt = -1; kv.set("trainingsplaner.tutorial", 1); return; }
   tourAt = i;
   const s = TOUR[i];
@@ -2258,15 +2506,16 @@ function tour(i) {
 }
 
 /* Fenster unten und Rückgängig-Hinweis */
-function sheet(html) { closeSheet(); const w = document.createElement("div"); w.className = "sheet-wrap"; w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; w.addEventListener("click", e => { if (e.target === w) closeSheet(); }); document.body.append(w); const b = w.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
-function closeSheet() { const w = $(".sheet-wrap"); if (w) w.remove(); }
+function sheet(html) { const alt = $(".sheet-wrap"); if (alt) { gleite(); alt.remove(); } const w = document.createElement("div"); w.className = "sheet-wrap" + (alt ? " da" : "");   // war schon eins offen, fährt das nächste nicht noch einmal hoch
+  w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; w.addEventListener("click", e => { if (e.target === w) closeSheet(); }); document.body.append(w); const b = w.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function closeSheet() { const w = $(".sheet-wrap"); if (!w) return; lauf(w.firstElementChild, [{ translate: "0 100%" }], { duration: 280, easing: "cubic-bezier(.4,0,.7,.2)", fill: "forwards" }); fort(w, { opacity: 0 }, 280); }
 let toastTimer = null;
 function toast(msg, undo) {
   const old = $(".toast"); if (old) old.remove(); clearTimeout(toastTimer);
   const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status");
   t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button>Rückgängig</button>' : '');
-  if (undo) t.querySelector("button").onclick = () => { undo(); t.remove(); };
-  document.body.append(t); toastTimer = setTimeout(() => t.remove(), 7000);
+  if (undo) t.querySelector("button").onclick = () => { undo(); if (t.isConnected) fort(t, { opacity: 0, translate: "0 20px" }, 200); };
+  document.body.append(t); toastTimer = setTimeout(() => fort(t, { opacity: 0, translate: "0 20px" }), 7000);
 }
 function snapshot() { const s = JSON.stringify(st); return () => { st = JSON.parse(s); save(); render(); }; }
 
@@ -2611,7 +2860,9 @@ const ACT = {
     const log = st.log[ui.ds] || (st.log[ui.ds] = {}), e = log[ui.id] || (log[ui.id] = { sets: [] });
     const was = dayDone(ui.ds);
     if (ex.uni && m.indexOf("kg") >= 0) set.uni = true;
-    e.sets.push(set); ui.msg = ""; save(); render(); doneSheet(was);
+    const knopf = $('#p-mid [data-act="saveset"]');
+    e.sets.push(set); ui.msg = ""; save(); if (knopf) gleite(knopf.getBoundingClientRect());   // das Schildchen kommt aus dem Knopf
+    render(); doneSheet(was);
   },
   delset: d => {
     const undo = snapshot(), e = st.log[ui.ds][ui.id];
@@ -2677,6 +2928,7 @@ function onChange(el) {
     return;
   }
   if (el.dataset.pcmp) { (prog.cmp || (prog.cmp = {}))[el.dataset.pcmp] = el.value; render(); return; }
+  if (el.dataset.ruhig != null) { setRuhig(el.checked); kv.set("trainingsplaner.ruhig", ruhig); depth(); return; }
   if (el.dataset.rm != null) {
     if (el.dataset.rm === "on") { rm.on = el.checked; if (rm.on && app && app.askNotify) app.askNotify(); refreshPop(); }
     else rm.times[+el.dataset.rm] = el.value;
